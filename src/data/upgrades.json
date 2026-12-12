@@ -1,0 +1,50 @@
+[
+  {
+    "id": "silent_boots",
+    "maxLevel": 2,
+    "levels": [
+      { "cost": 1500, "effectValue": 0.8 },
+      { "cost": 3500, "effectValue": 0.65 }
+    ]
+  },
+  {
+    "id": "night_suit",
+    "maxLevel": 2,
+    "levels": [
+      { "cost": 2000, "effectValue": 0.45 },
+      { "cost": 4500, "effectValue": 0.4 }
+    ]
+  },
+  {
+    "id": "nimble_hands",
+    "maxLevel": 2,
+    "levels": [
+      { "cost": 1500, "effectValue": 1.1 },
+      { "cost": 3500, "effectValue": 1.2 }
+    ]
+  },
+  {
+    "id": "decoy_pocket",
+    "maxLevel": 2,
+    "levels": [
+      { "cost": 1200, "effectValue": 1 },
+      { "cost": 2800, "effectValue": 2 }
+    ]
+  },
+  {
+    "id": "emp_cell",
+    "maxLevel": 2,
+    "levels": [
+      { "cost": 2500, "effectValue": 2 },
+      { "cost": 5000, "effectValue": 4 }
+    ]
+  },
+  {
+    "id": "scanner_lens",
+    "maxLevel": 2,
+    "levels": [
+      { "cost": 2000, "effectValue": 2 },
+      { "cost": 4000, "effectValue": 4 }
+    ]
+  }
+]

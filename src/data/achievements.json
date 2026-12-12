@@ -1,0 +1,32 @@
+[
+  {
+    "id": "first_strike",
+    "cashReward": 200,
+    "cosmeticReward": null
+  },
+  {
+    "id": "like_a_ghost",
+    "cashReward": 1000,
+    "cosmeticReward": null
+  },
+  {
+    "id": "lightfoot",
+    "cashReward": 500,
+    "cosmeticReward": null
+  },
+  {
+    "id": "collector",
+    "cashReward": 0,
+    "cosmeticReward": "suit_phantom"
+  },
+  {
+    "id": "no_tools",
+    "cashReward": 0,
+    "cosmeticReward": "frame_gold"
+  },
+  {
+    "id": "mastermind",
+    "cashReward": 0,
+    "cosmeticReward": "title_mastermind"
+  }
+]

@@ -1,0 +1,235 @@
+{
+  "appTitle": "VAULT 09",
+  "appSubtitle": "ملف العملية: الخزنة 09",
+  "common": {
+    "back": "رجوع",
+    "close": "إغلاق",
+    "confirm": "تأكيد",
+    "cancel": "إلغاء",
+    "continue": "متابعة",
+    "retry": "إعادة المحاولة",
+    "start": "بدء العملية",
+    "skip": "تخطي",
+    "save": "حفظ",
+    "cash": "الرصيد",
+    "stars": "النجوم",
+    "secondsShort": "ث",
+    "parTime": "الزمن المستهدف",
+    "locked": "مغلق",
+    "unlocked": "مفتوح",
+    "levelPrefix": "المرحلة"
+  },
+  "menu": {
+    "play": "متابعة المهمة",
+    "levels": "اختيار المرحلة",
+    "daily": "التحدي اليومي",
+    "dailyDone": "مكتمل اليوم",
+    "dailyReward": "المكافأة الثابتة: 500",
+    "upgrades": "الترقيات والتجهيز",
+    "settings": "الإعدادات",
+    "tagline": "ادرس المنشأة، ابنِ خطتك، نفّذها دون أن يشعر بك أحد."
+  },
+  "levels": {
+    "title": "خرائط العمليات",
+    "chapter1": "الفصل الأول: المدينة — الأساسيات",
+    "chapter2": "الفصل الثاني: ميناء الشحن (قريباً)",
+    "gateRequired": "يتطلب 18 نجمة من الفصل السابق لفتح الفصل الجديد",
+    "unlockPrev": "أكمل المرحلة السابقة أولاً",
+    "bestTime": "أفضل زمن",
+    "difficulty": "الصعوبة",
+    "vaultValue": "قيمة الخزنة"
+  },
+  "briefing": {
+    "brokerTitle": "رسالة المحاسب",
+    "reconTitle": "معاينة الاستطلاع التكتيكي",
+    "reconDisabled": "الاستطلاع معطّل في تعديل التحدي اليومي",
+    "reconSpeed": "السرعة",
+    "skipRecon": "دخول فوري",
+    "legendGuard": "حارس",
+    "legendCamera": "كاميرا",
+    "legendLaser": "ليزر",
+    "legendVault": "خزنة",
+    "legendExit": "مخرج",
+    "objectivesTitle": "ملخص المهمة"
+  },
+  "dailyMod": {
+    "mirror": "خريطة معكوسة أفقياً",
+    "no_tools": "دون أدوات تكتيكية",
+    "no_recon": "دون استطلاع مسبق",
+    "mandatory_loot": "جمع كل المقتنيات إلزامي"
+  },
+  "hud": {
+    "objectiveKeyRed": "اعثر على المفتاح الأحمر",
+    "objectiveKeyBlue": "اعثر على المفتاح الأزرق",
+    "objectiveNote": "اقرأ ملاحظة الرمز",
+    "objectiveVault": "افتح الخزنة",
+    "objectiveLoot": "اجمع باقي المقتنيات",
+    "objectiveEscape": "اتجه نحو المخرج E",
+    "alarmQuiet": "هادئ",
+    "alarmSuspicious": "اشتباه",
+    "alarmAlert": "تأهب",
+    "alarmTriggered": "إنذار",
+    "alarmLockdown": "إغلاق شامل",
+    "interact": "تفاعل",
+    "closetEnter": "اختباء",
+    "closetExit": "خروج",
+    "openDoor": "فتح الباب",
+    "hackTerminal": "اختراق الطرفية",
+    "crackVault": "فتح الخزنة",
+    "sneak": "تسلل",
+    "walk": "مشي",
+    "run": "ركض",
+    "hiding": "مختبئ",
+    "decoy": "طُعم",
+    "emp": "EMP",
+    "scanner": "ماسح",
+    "decoyAimHint": "انقر على الخريطة لرمي الطعم أو اضغط 1 مجدداً للإلقاء أمامك",
+    "keypadCodeLabel": "الرمز",
+    "needRedKey": "يتطلب المفتاح الأحمر",
+    "needBlueKey": "يتطلب المفتاح الأزرق",
+    "needTerminalGate": "تُفتح البوابة من الطرفية",
+    "terminalLocked": "الطرفية مقفلة مؤقتاً (10 ث)",
+    "checkpointSaved": "تم حفظ نقطة التقدم"
+  },
+  "pause": {
+    "title": "إيقاف مؤقت",
+    "subtitle": "المحاكاة متوقفة بالكامل",
+    "resume": "استئناف",
+    "restart": "إعادة المحاولة",
+    "settings": "الإعدادات",
+    "quit": "خروج للمراحل"
+  },
+  "settings": {
+    "title": "الإعدادات والإتاحة",
+    "language": "اللغة",
+    "musicVolume": "صوت الموسيقى",
+    "sfxVolume": "صوت المؤثرات",
+    "touchSize": "حجم أزرار اللمس",
+    "swapHands": "تبديل يد التحكم باللمس",
+    "reducedMotion": "تقليل الحركة والاهتزاز",
+    "highContrast": "وضع التباين العالي",
+    "extendedTimeout": "مهلة ألغاز موسّعة",
+    "saveSection": "بيانات الحفظ المحلي",
+    "exportSave": "تصدير ملف الحفظ",
+    "importSave": "استيراد ملف الحفظ",
+    "resetSave": "تصفير التقدم",
+    "resetConfirm": "اضغط مجدداً لتأكيد حذف كل التقدم",
+    "importSuccess": "تم استيراد الحفظ بنجاح",
+    "importError": "ملف الحفظ غير صالح أو تالف",
+    "recoveredBackup": "تم استرجاع النسخة الاحتياطية بعد اكتشاف تلف في الحفظ الأساسي",
+    "storageBlocked": "التخزين المحلي محجوب؛ التقدم محفوظ مؤقتاً في الذاكرة فقط"
+  },
+  "puzzles": {
+    "warningThreat": "انتباه: العالم مستمر حولك",
+    "exitPuzzle": "إغلاق اللغز",
+    "keypadTitle": "لوحة الأرقام الأمنية",
+    "keypadHintKnown": "الرمز المسجل",
+    "keypadHintUnknown": "ابحث عن الملاحظة أولاً (الرمز عشوائي كل محاولة)",
+    "keypadAttempts": "الأخطاء",
+    "flowTitle": "اختراق الطرفية — لغز التدفق",
+    "flowHint": "انقر على الأنابيب لتدويرها ووصل المصدر بالهدف",
+    "ringTitle": "فتح قفل الخزنة — التوقيت",
+    "ringHint": "اضغط الزر أو Space عند مرور المؤشر داخل القوس المضيء",
+    "ringTrigger": "تثبيت القفل",
+    "sequenceTitle": "قفل الخزنة — ذاكرة الرموز",
+    "sequenceWatch": "راقب التسلسل...",
+    "sequenceRepeat": "أعد إدخال التسلسل بنفس الترتيب",
+    "wiringTitle": "قفل الخزنة — منطق التوصيل",
+    "wiringHint": "اختر سلكاً ثم المنفذ المطابق لجميع القواعد",
+    "wiringRuleExact": "السلك {{wire}} ← المنفذ {{port}}",
+    "wiringRuleNot": "السلك {{wire}} ليس في المنفذ {{port}}",
+    "wiringRuleAbove": "السلك {{wireA}} أعلى من السلك {{wireB}}",
+    "wiringRuleAdjacent": "السلك {{wireA}} مجاور للسلك {{wireB}}",
+    "wireTeal": "الفيروزي (دائرة)",
+    "wireAmber": "الكهرماني (مثلث)",
+    "wireCrimson": "القرمزي (مربع)",
+    "wireAzure": "الأزرق (معين)",
+    "wireViolet": "البنفسجي (سداسي)",
+    "stageLabel": "القفل"
+  },
+  "complete": {
+    "title": "تمت العملية بنجاح",
+    "starCompletion": "إنجاز المهمة",
+    "starGhost": "الشبح (دون إنذار 2)",
+    "starSpeed": "السرعة (ضمن الهدف)",
+    "timeElapsed": "الزمن المستغرق",
+    "lootCollected": "المقتنيات",
+    "toRewards": "عرض المكافآت"
+  },
+  "failed": {
+    "title": "فشلت العملية",
+    "reasonCaught": "رصدك أحد الحراس عن قرب.",
+    "reasonLockdown": "انتهى وقت الإغلاق الأمني الشامل (60 ثانية).",
+    "snapshotTitle": "موقع الاكتشاف على الخريطة",
+    "hintCaught": "تلميح: استخدم التسلل (C) والظلال أو اختبئ في الخزائن (E) بعيداً عن مخروط الرؤية.",
+    "hintLockdown": "تلميح: عند بدء الإغلاق لا تحاول القتال، اسلك الممر الغربي المفتوح نحو المخرج E مباشرة.",
+    "retryFull": "إعادة فورية",
+    "retryCheckpoint": "من نقطة الحفظ"
+  },
+  "rewards": {
+    "title": "تفاصيل المكافأة",
+    "vaultBase": "الخزنة (أول إنجاز)",
+    "replayBonus": "مكافأة الإعادة (20%)",
+    "lootBonus": "كل المقتنيات (15%)",
+    "ghostBonus": "نجمة الشبح (15%)",
+    "speedBonus": "نجمة السرعة (15%)",
+    "dailyBonus": "مكافأة التحدي اليومي",
+    "totalEarned": "الإجمالي المكتسب",
+    "newAchievements": "إنجازات جديدة مفتوحة",
+    "toUpgrades": "الترقيات",
+    "nextMission": "المهمة التالية"
+  },
+  "upgrades": {
+    "title": "مختبر المحاسب — الترقيات",
+    "levelTag": "المستوى",
+    "maxed": "مكتمل",
+    "buy": "ترقية",
+    "confirmBuy": "تأكيد الشراء",
+    "shortage": "ينقصك {{amount}} من الرصيد",
+    "beforeAfter": "الأثر: {{current}} ← {{next}}",
+    "items": {
+      "silent_boots": {
+        "name": "حذاء صامت",
+        "desc": "يقلل نصف قطر ضجيج الخطوات أثناء المشي والركض.",
+        "effects": ["عادي", "−20% ضجيج", "−35% ضجيج"]
+      },
+      "night_suit": {
+        "name": "بدلة ليلية",
+        "desc": "يزيد تخفيك في مناطق الظل ويقلص مدى رؤية المراقبين.",
+        "effects": ["0.50×", "0.45× مدى", "0.40× مدى"]
+      },
+      "nimble_hands": {
+        "name": "يد خفيفة",
+        "desc": "يوسّع قوس الأمان في لغز قفل التوقيت (Ring).",
+        "effects": ["قياسي", "+10% قوس", "+20% قوس"]
+      },
+      "decoy_pocket": {
+        "name": "جيب الطعم",
+        "desc": "يزيد عدد العملات الصوتية في المراحل المتقدمة.",
+        "effects": ["الأساسي", "+1 طعم", "+2 طعم"]
+      },
+      "emp_cell": {
+        "name": "خلية EMP",
+        "desc": "يطيل مدة تعطيل الكاميرات والليزر عبر أداة EMP.",
+        "effects": ["6 ث", "+2 ث (8 ث)", "+4 ث (10 ث)"]
+      },
+      "scanner_lens": {
+        "name": "عدسة الماسح",
+        "desc": "يطيل مدة كشف مسارات الحراس بالماسح التكتيكي.",
+        "effects": ["5 ث", "+2 ث (7 ث)", "+4 ث (9 ث)"]
+      }
+    }
+  },
+  "achievements": {
+    "first_strike": "أول ضربة (إنهاء L01)",
+    "like_a_ghost": "كالشبح (5 نجوم شبح)",
+    "lightfoot": "خفيف الظل (مرحلة دون ركض)",
+    "collector": "جامع المقتنيات (كل مقتنيات الفصل 1)",
+    "no_tools": "بلا أدوات (إنهاء L10 دون أدوات)",
+    "mastermind": "العقل المدبر (30 نجمة)"
+  },
+  "orientation": {
+    "rotateTitle": "أدر جهازك للوضع الأفقي",
+    "rotateDesc": "صُممت VAULT 09 للعب بالعرض لضمان وضوح مخاريط الرؤية وعناصر التحكم."
+  }
+}

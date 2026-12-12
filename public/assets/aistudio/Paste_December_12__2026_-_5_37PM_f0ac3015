@@ -1,0 +1,898 @@
+PROJECT: VAULT 09 — top-down 2D stealth/heist browser game. Desktop + mobile landscape. Arabic (RTL) + English.
+STACK: TypeScript strict, React (UI only), Phaser 4.2.1 pinned (render/input/audio only), Vite, Vitest, Playwright.
+ARCHITECTURE:
+- src/core is pure deterministic TypeScript: no phaser, react, DOM, Date.now, Math.random, setTimeout.
+- Fixed step 60 Hz. Randomness only through SeededRng.
+- Systems never import each other; they communicate through World (read) and the typed EventBus.
+- Each system writes only to the World slice it owns. All tuning numbers live in src/core/config.ts.
+- UI sends commands to core and reads state; it never mutates World.
+RULES:
+- Use Phaser 4 APIs only. If unsure an API exists in 4.2.1, say so instead of guessing.
+- No physics engine. No backend, no Firebase, no Gemini API calls in the game.
+- Modify only the files listed for the current phase. If another file must change, STOP and explain why.
+- Never delete or weaken a test to make it pass. Never edit level maps to hide a system bug.
+- No new dependency without stating reason, size and license.
+- No emoji as assets. Source of truth: docs/VAULT_09_MASTER_PLAN.md.
+Phase 1: Project Setup & Foundation
+ROLE: You are the senior gameplay engineer of VAULT 09.
+
+PROJECT CONTEXT
+VAULT 09 is a top-down 2D stealth/heist game: briefing → recon → infiltrate → evade deterministic guards,
+cameras and lasers → keys and puzzles → open vault → escape. Read AI_RULES.md (create it first from the rules below) and
+docs/VAULT_09_MASTER_PLAN.md before writing anything.
+
+TECHNICAL ARCHITECTURE
+TypeScript strict + Phaser 4.2.1 (rendering/input only) + React (UI) + Vite. src/core is pure and
+deterministic (fixed 60 Hz, seeded RNG), no Phaser/React/DOM. Systems talk through World + typed EventBus.
+
+CURRENT PHASE: 1 of 15 — Project Setup & Foundation
+Goal: هيكل يعمل ويُبنى ويُختبر آلياً قبل أي Gameplay.
+Depends on: لا شيء
+
+IMPLEMENT
+- إنشاء مشروع React + TypeScript (strict) + Vite وربطه بـ GitHub
+- تثبيت phaser@4.2.1 بإصدار مثبّت دون ^
+- إنشاء هيكل المجلدات و AI_RULES.md
+- EventBus مكتوب الأنواع، SeededRng، حلقة Fixed Step 60Hz
+- GameCanvas.tsx يركّب Phaser ويفككه بأمان
+- إعداد Vitest و ESLint (قواعد الحدود) و GitHub Actions
+
+SPECIFICS
+- الدقة المنطقية: البلاطة 48px. `Phaser.Scale.RESIZE` مع تكبير كاميرا يحسبه الكود.
+- `loop.ts`: accumulator، خطوة 1/60 ثانية، وحد أقصى 5 خطوات لكل إطار.
+- لا Gemini API ولا Firebase ولا قاعدة بيانات في هذه اللعبة.
+
+FILES YOU MAY CREATE OR MODIFY
+package.json, tsconfig.json, vite.config.ts, eslint.config.js, .github/workflows/ci.yml, src/main.tsx, src/app/*, src/core/{events,loop,rng,config}.ts, src/render/{PhaserGame,scenes/BootScene}.ts, AI_RULES.md, tests/**
+Anything else: stop and ask.
+
+DO NOT BREAK
+Completed systems: nothing yet (new project).
+All existing tests must keep passing. Public event names and LevelData fields stay backward compatible.
+
+QUALITY BAR
+No `any`, no magic numbers, no TODO stubs presented as finished, no console errors,
+files focused on one responsibility, no per-frame allocations in hot loops.
+
+TESTS TO WRITE AND PASS
+- اختبار Loop: عدد الخطوات صحيح مع dt متغير ومع قفزة زمنية كبيرة (حد أقصى 5 خطوات)
+- اختبار EventBus: اشتراك وإلغاء
+- اختبار RNG: نفس البذرة = نفس التسلسل
+
+KNOWN PITFALLS — AVOID
+- استخدام واجهات Phaser 3
+- إنشاء Phaser.Game مرتين بسبب React StrictMode
+- إضافة خادم Express وكود Gemini غير مطلوبين
+
+DEFINITION OF DONE
+- `npm run build` و`npm test` و`npm run lint` تنجح في CI
+- Canvas فارغ يظهر دون أخطاء Console
+- لا يتكرر Canvas عند إعادة التحميل السريع
+- npm run lint, npm test and npm run build succeed.
+
+WORKFLOW
+1) First reply with a short plan: files to touch, public interfaces, test list. Wait for approval.
+2) Implement. 3) Report: files changed, how to verify manually, what is NOT done, any assumption made.
+Do not claim a test passed unless you actually ran it.
+Phase 2: Player Movement & Controls
+ROLE: You are the senior gameplay engineer of VAULT 09.
+
+PROJECT CONTEXT
+VAULT 09 is a top-down 2D stealth/heist game: briefing → recon → infiltrate → evade deterministic guards,
+cameras and lasers → keys and puzzles → open vault → escape. Read AI_RULES.md and
+docs/VAULT_09_MASTER_PLAN.md before writing anything.
+
+TECHNICAL ARCHITECTURE
+TypeScript strict + Phaser 4.2.1 (rendering/input only) + React (UI) + Vite. src/core is pure and
+deterministic (fixed 60 Hz, seeded RNG), no Phaser/React/DOM. Systems talk through World + typed EventBus.
+
+CURRENT PHASE: 2 of 15 — Player Movement & Controls
+Goal: حركة دقيقة ومريحة على لوحة المفاتيح واللمس.
+Depends on: المرحلة 1
+
+IMPLEMENT
+- InputIntent موحّد (move vector, gait, interact, tool, pause)
+- محوّل لوحة المفاتيح ومحوّل اللمس (عصا تناظرية + أزرار)
+- PlayerSystem بثلاث سرعات
+- كاميرا تتبع اللاعب
+
+SPECIFICS
+- التحكم: WASD/الأسهم، Shift ركض، C تسلل (تبديل)، E تفاعل، 1–3 أدوات، Esc إيقاف.
+- عصا اللمس: مقدار 0.15–0.5 = تسلل، 0.5–0.9 = مشي، أكبر من 0.9 = ركض.
+
+FILES YOU MAY CREATE OR MODIFY
+src/input/{InputIntent,keyboard,touch}.ts, src/core/systems/PlayerSystem.ts, src/render/views/PlayerView.ts, src/ui/hud/TouchControls.tsx, tests/**, src/core/config.ts, src/core/events.ts
+Anything else: stop and ask.
+
+DO NOT BREAK
+Completed systems: Project Setup & Foundation.
+All existing tests must keep passing. Public event names and LevelData fields stay backward compatible.
+
+QUALITY BAR
+No `any`, no magic numbers, no TODO stubs presented as finished, no console errors,
+files focused on one responsibility, no per-frame allocations in hot loops.
+
+TESTS TO WRITE AND PASS
+- اختبار المسافة المقطوعة في ثانية لكل gait
+- اختبار تطبيع القطر
+- تجربة يدوية على هاتف حقيقي
+
+KNOWN PITFALLS — AVOID
+- مفتاح عالق بعد فقدان تركيز النافذة
+- تمرير الصفحة أو تكبيرها أثناء اللمس (touch-action: none)
+- الاعتماد على event.key بدل event.code مع لوحة المفاتيح العربية
+
+DEFINITION OF DONE
+- sneak=1.6 وwalk=3.0 وrun=4.5 بلاطة/ثانية
+- القطر لا يزيد السرعة
+- اللمس المتعدد: العصا وزر التفاعل معاً
+- npm run lint, npm test and npm run build succeed.
+
+WORKFLOW
+1) First reply with a short plan: files to touch, public interfaces, test list. Wait for approval.
+2) Implement. 3) Report: files changed, how to verify manually, what is NOT done, any assumption made.
+Do not claim a test passed unless you actually ran it.
+Phase 3: Map & Collision System
+ROLE: You are the senior gameplay engineer of VAULT 09.
+
+PROJECT CONTEXT
+VAULT 09 is a top-down 2D stealth/heist game: briefing → recon → infiltrate → evade deterministic guards,
+cameras and lasers → keys and puzzles → open vault → escape. Read AI_RULES.md and
+docs/VAULT_09_MASTER_PLAN.md before writing anything.
+
+TECHNICAL ARCHITECTURE
+TypeScript strict + Phaser 4.2.1 (rendering/input only) + React (UI) + Vite. src/core is pure and
+deterministic (fixed 60 Hz, seeded RNG), no Phaser/React/DOM. Systems talk through World + typed EventBus.
+
+CURRENT PHASE: 3 of 15 — Map & Collision System
+Goal: تحميل خرائط البلاطات والتصادم معها بدقة.
+Depends on: المرحلة 2
+
+IMPLEMENT
+- مخطط LevelData والتحقق منه
+- LevelLoader الأولي يقرأ JSON
+- Grid مع استعلامات solid/opaque
+- تصادم دائرة مع شبكة (محور X ثم Y)
+
+SPECIFICS
+- نصف قطر اللاعب 0.3 بلاطة.
+- رموز الخريطة كما في القسم 5.1 من الوثيقة، دون تغيير.
+
+FILES YOU MAY CREATE OR MODIFY
+src/core/level/{types,schema,loadLevel}.ts, src/core/world/Grid.ts, src/core/systems/CollisionSystem.ts, src/render/views/MapView.ts, src/levels/L01.json, tests/**, src/core/config.ts, src/core/events.ts, src/core/world/**
+Anything else: stop and ask.
+
+DO NOT BREAK
+Completed systems: Project Setup & Foundation; Player Movement & Controls.
+All existing tests must keep passing. Public event names and LevelData fields stay backward compatible.
+
+QUALITY BAR
+No `any`, no magic numbers, no TODO stubs presented as finished, no console errors,
+files focused on one responsibility, no per-frame allocations in hot loops.
+
+TESTS TO WRITE AND PASS
+- اختبارات تصادم لكل اتجاه وللأركان
+- رفض ملف مرحلة ناقص برسالة واضحة
+
+KNOWN PITFALLS — AVOID
+- خلط (x,y) بين البلاطة والبكسل
+- استخدام Arcade Physics
+- تعديل خريطة المرحلة يدوياً
+
+DEFINITION OF DONE
+- تحميل L01 كما هو في VAULT_09_LEVELS.json
+- لا اختراق للجدران بأي سرعة أو معدل إطارات
+- انزلاق سلس على الجدران دون التعلق بالأركان
+- npm run lint, npm test and npm run build succeed.
+
+WORKFLOW
+1) First reply with a short plan: files to touch, public interfaces, test list. Wait for approval.
+2) Implement. 3) Report: files changed, how to verify manually, what is NOT done, any assumption made.
+Do not claim a test passed unless you actually ran it.
+Phase 4: Stealth & Detection System
+ROLE: You are the senior gameplay engineer of VAULT 09.
+
+PROJECT CONTEXT
+VAULT 09 is a top-down 2D stealth/heist game: briefing → recon → infiltrate → evade deterministic guards,
+cameras and lasers → keys and puzzles → open vault → escape. Read AI_RULES.md and
+docs/VAULT_09_MASTER_PLAN.md before writing anything.
+
+TECHNICAL ARCHITECTURE
+TypeScript strict + Phaser 4.2.1 (rendering/input only) + React (UI) + Vite. src/core is pure and
+deterministic (fixed 60 Hz, seeded RNG), no Phaser/React/DOM. Systems talk through World + typed EventBus.
+
+CURRENT PHASE: 4 of 15 — Stealth & Detection System
+Goal: رؤية عادلة ومقروءة ومقياس اكتشاف.
+Depends on: المرحلة 3
+
+IMPLEMENT
+- PerceptionSystem: المدى والزاوية وخط النظر DDA
+- مقياس الاكتشاف والتلاشي
+- الظلال وخزائن الاختباء
+- NoiseSystem بانتشار BFS
+- رسم المخروط بمروحة أشعة
+- AlarmSystem بالمستويات 0–4
+
+SPECIFICS
+- القيم من القسم 3.2 و3.3 وتُقرأ من `config.ts`، ولا أرقام مكتوبة داخل الأنظمة.
+- استخدم مراقباً ثابتاً تجريبياً (test fixture) إلى أن يصل الحراس في المرحلة 5.
+
+FILES YOU MAY CREATE OR MODIFY
+src/core/systems/{PerceptionSystem,NoiseSystem,HideSystem,AlarmSystem}.ts, src/core/math/los.ts, src/render/views/VisionConeView.ts, tests/**, src/core/config.ts, src/core/events.ts, src/core/world/**
+Anything else: stop and ask.
+
+DO NOT BREAK
+Completed systems: Project Setup & Foundation; Player Movement & Controls; Map & Collision System.
+All existing tests must keep passing. Public event names and LevelData fields stay backward compatible.
+
+QUALITY BAR
+No `any`, no magic numbers, no TODO stubs presented as finished, no console errors,
+files focused on one responsibility, no per-frame allocations in hot loops.
+
+TESTS TO WRITE AND PASS
+- جدول حالات: داخل/خارج الزاوية والمدى، خلف جدار، في ظل، مختبئ
+- معدل الامتلاء حسب المسافة والهيئة
+- انتقالات الإنذار صعوداً وهبوطاً
+
+KNOWN PITFALLS — AVOID
+- منطق الكشف داخل طبقة الرسم
+- أشعة تتسرب من أركان البلاطات
+- الاكتشاف أثناء الإيقاف المؤقت
+
+DEFINITION OF DONE
+- ما يرسمه المخروط يطابق ما يكتشفه المنطق
+- الجدار والباب المغلق يحجبان
+- الظل ينصّف المدى، والمختبئ لا يُرى
+- الصوت لا يعبر الجدران
+- npm run lint, npm test and npm run build succeed.
+
+WORKFLOW
+1) First reply with a short plan: files to touch, public interfaces, test list. Wait for approval.
+2) Implement. 3) Report: files changed, how to verify manually, what is NOT done, any assumption made.
+Do not claim a test passed unless you actually ran it.
+Phase 5: Guards AI
+ROLE: You are the senior gameplay engineer of VAULT 09.
+
+PROJECT CONTEXT
+VAULT 09 is a top-down 2D stealth/heist game: briefing → recon → infiltrate → evade deterministic guards,
+cameras and lasers → keys and puzzles → open vault → escape. Read AI_RULES.md and
+docs/VAULT_09_MASTER_PLAN.md before writing anything.
+
+TECHNICAL ARCHITECTURE
+TypeScript strict + Phaser 4.2.1 (rendering/input only) + React (UI) + Vite. src/core is pure and
+deterministic (fixed 60 Hz, seeded RNG), no Phaser/React/DOM. Systems talk through World + typed EventBus.
+
+CURRENT PHASE: 5 of 15 — Guards AI
+Goal: حراس حتميون يمكن قراءتهم والتخطيط حولهم.
+Depends on: المرحلة 4
+
+IMPLEMENT
+- A* على الشبكة
+- FSM: Patrol, Suspicious, Investigate, Chase, Search, Return
+- الاتصال اللاسلكي والإمساك
+- ربط الضجيج والإنذار
+
+SPECIFICS
+- سرعات: دورية 2.0، تحقيق 2.3، مطاردة 3.6 بلاطة/ثانية. التوقف عند كل نقطة 1.5 ثانية.
+- GuardSystem لا يستورد CameraSystem أو LaserSystem؛ التواصل عبر EventBus فقط.
+
+FILES YOU MAY CREATE OR MODIFY
+src/core/ai/{astar,guardFsm,guardStates}.ts, src/core/systems/GuardSystem.ts, src/render/views/GuardView.ts, tests/**, src/core/config.ts, src/core/events.ts, src/core/world/**
+Anything else: stop and ask.
+
+DO NOT BREAK
+Completed systems: Project Setup & Foundation; Player Movement & Controls; Map & Collision System; Stealth & Detection System.
+All existing tests must keep passing. Public event names and LevelData fields stay backward compatible.
+
+QUALITY BAR
+No `any`, no magic numbers, no TODO stubs presented as finished, no console errors,
+files focused on one responsibility, no per-frame allocations in hot loops.
+
+TESTS TO WRITE AND PASS
+- A*: مسار أقصر، وهدف غير قابل للوصول
+- اختبار كل انتقال في FSM
+- محاكاة طويلة دون رسم لكل المراحل
+
+KNOWN PITFALLS — AVOID
+- عشوائية في الدوريات
+- إعادة حساب A* كل خطوة
+- حارس يطارد موقع اللاعب الحقيقي بدل آخر موقع شاهده
+
+DEFINITION OF DONE
+- دورية كل حارس في L02 و L03 متطابقة في كل محاولة
+- لا حارس عالقاً خلال 10 دقائق محاكاة
+- ينتقل بين الحالات حسب جدول القسم 3.4
+- npm run lint, npm test and npm run build succeed.
+
+WORKFLOW
+1) First reply with a short plan: files to touch, public interfaces, test list. Wait for approval.
+2) Implement. 3) Report: files changed, how to verify manually, what is NOT done, any assumption made.
+Do not claim a test passed unless you actually ran it.
+Phase 6: Security Cameras & Lasers
+ROLE: You are the senior gameplay engineer of VAULT 09.
+
+PROJECT CONTEXT
+VAULT 09 is a top-down 2D stealth/heist game: briefing → recon → infiltrate → evade deterministic guards,
+cameras and lasers → keys and puzzles → open vault → escape. Read AI_RULES.md and
+docs/VAULT_09_MASTER_PLAN.md before writing anything.
+
+TECHNICAL ARCHITECTURE
+TypeScript strict + Phaser 4.2.1 (rendering/input only) + React (UI) + Vite. src/core is pure and
+deterministic (fixed 60 Hz, seeded RNG), no Phaser/React/DOM. Systems talk through World + typed EventBus.
+
+CURRENT PHASE: 6 of 15 — Security Cameras & Lasers
+Goal: أجهزة أمن تعيد استخدام Perception دون تعديله.
+Depends on: المرحلتان 4 و5
+
+IMPLEMENT
+- CameraSystem بمسح جيبي
+- LaserSystem: static و blink
+- تعطيل مؤقت بحدث device.disable
+- إشارات تحذير بصرية وصوتية
+
+SPECIFICS
+- كاميرا: مدى 6، مخروط 50°. الكاميرا ترفع الإنذار ولا تمسك اللاعب.
+
+FILES YOU MAY CREATE OR MODIFY
+src/core/systems/{CameraSystem,LaserSystem}.ts, src/render/views/{CameraView,LaserView}.ts, tests/**, src/core/config.ts, src/core/events.ts, src/core/world/**
+Anything else: stop and ask.
+
+DO NOT BREAK
+Completed systems: Project Setup & Foundation; Player Movement & Controls; Map & Collision System; Stealth & Detection System; Guards AI.
+All existing tests must keep passing. Public event names and LevelData fields stay backward compatible.
+
+QUALITY BAR
+No `any`, no magic numbers, no TODO stubs presented as finished, no console errors,
+files focused on one responsibility, no per-frame allocations in hot loops.
+
+TESTS TO WRITE AND PASS
+- زاوية الكاميرا عند أزمنة محددة
+- طور الليزر وتوقيته
+- عبور ليزر أثناء التشغيل والإطفاء
+
+KNOWN PITFALLS — AVOID
+- توقيت مبني على setTimeout
+- مؤقت التعطيل يستمر أثناء الإيقاف المؤقت
+- نسخ منطق الرؤية بدل استدعائه
+
+DEFINITION OF DONE
+- angle = face + sweep·sin(2πt/period)
+- الليزر النابض يحذّر قبل التشغيل بـ0.5 ثانية
+- المتعطل لا يكتشف ولا يرسم مخروطاً
+- اختبارات الحراس السابقة ما زالت ناجحة
+- npm run lint, npm test and npm run build succeed.
+
+WORKFLOW
+1) First reply with a short plan: files to touch, public interfaces, test list. Wait for approval.
+2) Implement. 3) Report: files changed, how to verify manually, what is NOT done, any assumption made.
+Do not claim a test passed unless you actually ran it.
+Phase 7: Doors, Keys & Puzzles
+ROLE: You are the senior gameplay engineer of VAULT 09.
+
+PROJECT CONTEXT
+VAULT 09 is a top-down 2D stealth/heist game: briefing → recon → infiltrate → evade deterministic guards,
+cameras and lasers → keys and puzzles → open vault → escape. Read AI_RULES.md and
+docs/VAULT_09_MASTER_PLAN.md before writing anything.
+
+TECHNICAL ARCHITECTURE
+TypeScript strict + Phaser 4.2.1 (rendering/input only) + React (UI) + Vite. src/core is pure and
+deterministic (fixed 60 Hz, seeded RNG), no Phaser/React/DOM. Systems talk through World + typed EventBus.
+
+CURRENT PHASE: 7 of 15 — Doors, Keys & Puzzles
+Goal: أقفال ومفاتيح وطرفيات تتفاعل مع العالم.
+Depends on: المرحلتان 5 و6
+
+IMPLEMENT
+- InteractionSystem بأقرب هدف صالح
+- مفاتيح a/b وأبواب A/B
+- لوحة أرقام P وملاحظة n برمز من البذرة
+- طرفية T بلغز التدفق، والبوابة M
+- الأدوات: Decoy و EMP و Scanner
+
+SPECIFICS
+- الواجهة ترسل أوامر (commands) إلى المنطق وتقرأ الحالة، ولا تعدّلها.
+
+FILES YOU MAY CREATE OR MODIFY
+src/core/systems/{InteractionSystem,DoorSystem,InventorySystem,TerminalSystem,ToolSystem}.ts, src/core/puzzles/{keypad,flow}.ts, src/ui/puzzles/{Keypad,FlowPuzzle}.tsx, tests/**, src/core/config.ts, src/core/events.ts, src/core/world/**
+Anything else: stop and ask.
+
+DO NOT BREAK
+Completed systems: Project Setup & Foundation; Player Movement & Controls; Map & Collision System; Stealth & Detection System; Guards AI; Security Cameras & Lasers.
+All existing tests must keep passing. Public event names and LevelData fields stay backward compatible.
+
+QUALITY BAR
+No `any`, no magic numbers, no TODO stubs presented as finished, no console errors,
+files focused on one responsibility, no per-frame allocations in hot loops.
+
+TESTS TO WRITE AND PASS
+- 1000 بذرة للغز التدفق كلها قابلة للحل
+- الرمز الخاطئ 3 مرات يرفع الإنذار
+- تعطيل الكاميرا من الطرفية ينتهي في وقته
+
+KNOWN PITFALLS — AVOID
+- واجهة اللغز تعدل حالة العالم مباشرة
+- باب يُغلق على كيان
+- تفاعل مزدوج بضغطة واحدة
+
+DEFINITION OF DONE
+- العالم يستمر أثناء الألغاز ويمكن الخروج منها فوراً
+- كل لغز تدفق مولَّد قابل للحل
+- لا يمكن أخذ مفتاح أو فتح باب من خلف جدار
+- الحارس يعبر الأبواب وفق القسم 3.6
+- npm run lint, npm test and npm run build succeed.
+
+WORKFLOW
+1) First reply with a short plan: files to touch, public interfaces, test list. Wait for approval.
+2) Implement. 3) Report: files changed, how to verify manually, what is NOT done, any assumption made.
+Do not claim a test passed unless you actually ran it.
+Phase 8: Vault & Heist Mechanics
+ROLE: You are the senior gameplay engineer of VAULT 09.
+
+PROJECT CONTEXT
+VAULT 09 is a top-down 2D stealth/heist game: briefing → recon → infiltrate → evade deterministic guards,
+cameras and lasers → keys and puzzles → open vault → escape. Read AI_RULES.md and
+docs/VAULT_09_MASTER_PLAN.md before writing anything.
+
+TECHNICAL ARCHITECTURE
+TypeScript strict + Phaser 4.2.1 (rendering/input only) + React (UI) + Vite. src/core is pure and
+deterministic (fixed 60 Hz, seeded RNG), no Phaser/React/DOM. Systems talk through World + typed EventBus.
+
+CURRENT PHASE: 8 of 15 — Vault & Heist Mechanics
+Goal: دورة السرقة كاملة من الدخول إلى الهروب.
+Depends on: المرحلة 7
+
+IMPLEMENT
+- VaultSystem بمراحل أقفال: ring, sequence, wiring
+- جمع الغنيمة
+- MissionSystem: الأهداف، المخرج، الفوز والخسارة
+- الزمن والنجوم ونقاط الحفظ
+
+SPECIFICS
+- إنشاء World جديد لكل محاولة بدل إعادة ضبط الحقول واحداً واحداً.
+
+FILES YOU MAY CREATE OR MODIFY
+src/core/systems/{VaultSystem,MissionSystem}.ts, src/core/puzzles/{ring,sequence,wiring}.ts, src/core/scoring.ts, src/ui/puzzles/*, src/ui/screens/{MissionComplete,MissionFailed}.tsx, tests/**, src/core/config.ts, src/core/events.ts, src/core/world/**
+Anything else: stop and ask.
+
+DO NOT BREAK
+Completed systems: Project Setup & Foundation; Player Movement & Controls; Map & Collision System; Stealth & Detection System; Guards AI; Security Cameras & Lasers; Doors, Keys & Puzzles.
+All existing tests must keep passing. Public event names and LevelData fields stay backward compatible.
+
+QUALITY BAR
+No `any`, no magic numbers, no TODO stubs presented as finished, no console errors,
+files focused on one responsibility, no per-frame allocations in hot loops.
+
+TESTS TO WRITE AND PASS
+- آلة حالة المهمة: فوز، إمساك، إغلاق
+- حساب النجوم والمكافأة
+- نافذة التوقيت للحلقة عند 30 و60 و144Hz
+
+KNOWN PITFALLS — AVOID
+- مؤقت المهمة يعمل أثناء الإيقاف
+- منح المكافأة مرتين
+- حالة باقية من المحاولة السابقة
+
+DEFINITION OF DONE
+- لا فوز دون فتح الخزنة ثم بلوغ E
+- إعادة المحاولة تصفّر كل شيء
+- النجوم تطابق القسم 3.8
+- L01–L03 تُلعب من البداية للنهاية
+- npm run lint, npm test and npm run build succeed.
+
+WORKFLOW
+1) First reply with a short plan: files to touch, public interfaces, test list. Wait for approval.
+2) Implement. 3) Report: files changed, how to verify manually, what is NOT done, any assumption made.
+Do not claim a test passed unless you actually ran it.
+Phase 9: Level Design System
+ROLE: You are the senior gameplay engineer of VAULT 09.
+
+PROJECT CONTEXT
+VAULT 09 is a top-down 2D stealth/heist game: briefing → recon → infiltrate → evade deterministic guards,
+cameras and lasers → keys and puzzles → open vault → escape. Read AI_RULES.md and
+docs/VAULT_09_MASTER_PLAN.md before writing anything.
+
+TECHNICAL ARCHITECTURE
+TypeScript strict + Phaser 4.2.1 (rendering/input only) + React (UI) + Vite. src/core is pure and
+deterministic (fixed 60 Hz, seeded RNG), no Phaser/React/DOM. Systems talk through World + typed EventBus.
+
+CURRENT PHASE: 9 of 15 — Level Design System
+Goal: المراحل العشر كبيانات، مع مدقق آلي.
+Depends on: المرحلة 8
+
+IMPLEMENT
+- إدخال L01–L10 من VAULT_09_LEVELS.json
+- validateLevels: حدود، وصول، ضرورة المفاتيح
+- محاكي ghost-route يثبت وجود حل دون اكتشاف
+- سجل المراحل وشروط الفتح
+- وضع Debug للمرحلة
+
+SPECIFICS
+- المحاكي: بحث BFS في (x, y, زمن, مقتنيات) بخطوة 1/3 ثانية ويستورد PerceptionSystem نفسه. في L07 يُستبعد الحارس 1 (يُستدرج بالطعم).
+
+FILES YOU MAY CREATE OR MODIFY
+src/levels/*.json, src/levels/index.ts, tools/{validateLevels,solveLevels}.ts, src/debug/DebugOverlay.ts, tests/**, src/core/config.ts, src/core/events.ts
+Anything else: stop and ask.
+
+DO NOT BREAK
+Completed systems: Project Setup & Foundation; Player Movement & Controls; Map & Collision System; Stealth & Detection System; Guards AI; Security Cameras & Lasers; Doors, Keys & Puzzles; Vault & Heist Mechanics.
+All existing tests must keep passing. Public event names and LevelData fields stay backward compatible.
+
+QUALITY BAR
+No `any`, no magic numbers, no TODO stubs presented as finished, no console errors,
+files focused on one responsibility, no per-frame allocations in hot loops.
+
+TESTS TO WRITE AND PASS
+- المدقق يرفض خرائط معطوبة عمداً
+- لعب يدوي كامل لكل مرحلة
+
+KNOWN PITFALLS — AVOID
+- تعديل الخريطة لتمرير الاختبار بدل إصلاح النظام
+- محاكي يستخدم ثوابت غير ثوابت اللعبة
+
+DEFINITION OF DONE
+- المراحل العشر تجتاز المدقق والمحاكي في CI
+- إضافة مرحلة = ملف JSON وسطر تسجيل فقط
+- npm run lint, npm test and npm run build succeed.
+
+WORKFLOW
+1) First reply with a short plan: files to touch, public interfaces, test list. Wait for approval.
+2) Implement. 3) Report: files changed, how to verify manually, what is NOT done, any assumption made.
+Do not claim a test passed unless you actually ran it.
+Phase 10: Progression & Rewards
+ROLE: You are the senior gameplay engineer of VAULT 09.
+
+PROJECT CONTEXT
+VAULT 09 is a top-down 2D stealth/heist game: briefing → recon → infiltrate → evade deterministic guards,
+cameras and lasers → keys and puzzles → open vault → escape. Read AI_RULES.md and
+docs/VAULT_09_MASTER_PLAN.md before writing anything.
+
+TECHNICAL ARCHITECTURE
+TypeScript strict + Phaser 4.2.1 (rendering/input only) + React (UI) + Vite. src/core is pure and
+deterministic (fixed 60 Hz, seeded RNG), no Phaser/React/DOM. Systems talk through World + typed EventBus.
+
+CURRENT PHASE: 10 of 15 — Progression & Rewards
+Goal: اقتصاد وترقيات وإنجازات وتحدٍّ يومي.
+Depends on: المرحلتان 8 و9
+
+IMPLEMENT
+- Wallet وحساب المكافآت
+- فتح المراحل بالنجوم
+- الترقيات الست
+- الإنجازات
+- التحدي اليومي بالتاريخ
+- واجهة SaveRepository بتنفيذ في الذاكرة
+
+SPECIFICS
+- الأنظمة اللعبية تستقبل ModifierSet عند إنشاء World ولا تقرأ الحفظ.
+
+FILES YOU MAY CREATE OR MODIFY
+src/progression/{wallet,upgrades,unlocks,achievements,daily}.ts, src/data/{upgrades,achievements}.json, src/save/SaveRepository.ts, tests/**, src/core/config.ts, src/core/events.ts
+Anything else: stop and ask.
+
+DO NOT BREAK
+Completed systems: Project Setup & Foundation; Player Movement & Controls; Map & Collision System; Stealth & Detection System; Guards AI; Security Cameras & Lasers; Doors, Keys & Puzzles; Vault & Heist Mechanics; Level Design System.
+All existing tests must keep passing. Public event names and LevelData fields stay backward compatible.
+
+QUALITY BAR
+No `any`, no magic numbers, no TODO stubs presented as finished, no console errors,
+files focused on one responsibility, no per-frame allocations in hot loops.
+
+TESTS TO WRITE AND PASS
+- اختبارات الشراء والمكافآت
+- محاكاة دخل الفصل الأول
+- التحدي اليومي عبر منتصف الليل
+
+KNOWN PITFALLS — AVOID
+- أرقام اقتصادية مكتوبة داخل المكونات
+- مكافأة كاملة عند الإعادة
+- ترقيات تؤثر على التحدي اليومي
+
+DEFINITION OF DONE
+- الأرقام تطابق القسم 6
+- لا رصيد سالباً
+- التحدي اليومي متطابق لنفس التاريخ
+- لا شراء بمال حقيقي
+- npm run lint, npm test and npm run build succeed.
+
+WORKFLOW
+1) First reply with a short plan: files to touch, public interfaces, test list. Wait for approval.
+2) Implement. 3) Report: files changed, how to verify manually, what is NOT done, any assumption made.
+Do not claim a test passed unless you actually ran it.
+Phase 11: UI/UX
+ROLE: You are the senior gameplay engineer of VAULT 09.
+
+PROJECT CONTEXT
+VAULT 09 is a top-down 2D stealth/heist game: briefing → recon → infiltrate → evade deterministic guards,
+cameras and lasers → keys and puzzles → open vault → escape. Read AI_RULES.md and
+docs/VAULT_09_MASTER_PLAN.md before writing anything.
+
+TECHNICAL ARCHITECTURE
+TypeScript strict + Phaser 4.2.1 (rendering/input only) + React (UI) + Vite. src/core is pure and
+deterministic (fixed 60 Hz, seeded RNG), no Phaser/React/DOM. Systems talk through World + typed EventBus.
+
+CURRENT PHASE: 11 of 15 — UI/UX
+Goal: كل الشاشات، بالعربية والإنجليزية، للهاتف والكمبيوتر.
+Depends on: المرحلة 10
+
+IMPLEMENT
+- آلة حالة التطبيق
+- الشاشات العشر
+- i18n و RTL
+- تنقل بلوحة المفاتيح وإتاحة
+
+SPECIFICS
+- HUD يشترك في EventBus بتحديث لا يتجاوز 10 مرات في الثانية. استخدم safe-area-inset.
+
+FILES YOU MAY CREATE OR MODIFY
+src/app/appMachine.ts, src/ui/{screens,hud,components}/*, src/i18n/{ar,en}.json, src/styles/*, tests/**, src/core/config.ts, src/core/events.ts
+Anything else: stop and ask.
+
+DO NOT BREAK
+Completed systems: Project Setup & Foundation; Player Movement & Controls; Map & Collision System; Stealth & Detection System; Guards AI; Security Cameras & Lasers; Doors, Keys & Puzzles; Vault & Heist Mechanics; Level Design System; Progression & Rewards.
+All existing tests must keep passing. Public event names and LevelData fields stay backward compatible.
+
+QUALITY BAR
+No `any`, no magic numbers, no TODO stubs presented as finished, no console errors,
+files focused on one responsibility, no per-frame allocations in hot loops.
+
+TESTS TO WRITE AND PASS
+- Playwright: قائمة ← مرحلة ← إيقاف ← خروج
+- لقطات بالعربية والإنجليزية
+- تبديل اللغة أثناء التشغيل
+
+KNOWN PITFALLS — AVOID
+- إعادة رسم React كل إطار
+- انعكاس عصا التحكم أو الخريطة مع RTL
+- تغطية HUD لمناطق اللعب أو للنتوء
+
+DEFINITION OF DONE
+- كل انتقال في القسم 7.1 يعمل
+- لا نص مكتوباً خارج i18n
+- أهداف اللمس 48px على الأقل
+- يعمل عند 640×360 وعند 1920×1080
+- npm run lint, npm test and npm run build succeed.
+
+WORKFLOW
+1) First reply with a short plan: files to touch, public interfaces, test list. Wait for approval.
+2) Implement. 3) Report: files changed, how to verify manually, what is NOT done, any assumption made.
+Do not claim a test passed unless you actually ran it.
+Phase 12: Graphics, Animations & Audio
+ROLE: You are the senior gameplay engineer of VAULT 09.
+
+PROJECT CONTEXT
+VAULT 09 is a top-down 2D stealth/heist game: briefing → recon → infiltrate → evade deterministic guards,
+cameras and lasers → keys and puzzles → open vault → escape. Read AI_RULES.md and
+docs/VAULT_09_MASTER_PLAN.md before writing anything.
+
+TECHNICAL ARCHITECTURE
+TypeScript strict + Phaser 4.2.1 (rendering/input only) + React (UI) + Vite. src/core is pure and
+deterministic (fixed 60 Hz, seeded RNG), no Phaser/React/DOM. Systems talk through World + typed EventBus.
+
+CURRENT PHASE: 12 of 15 — Graphics, Animations & Audio
+Goal: استبدال الأشكال المؤقتة بالأصول النهائية.
+Depends on: المرحلة 11 وتسليم الأصول
+
+IMPLEMENT
+- أطلس من ملفات SVG/PNG النهائية
+- الرسوم المتحركة
+- الإضاءة والمؤثرات
+- AudioManager وطبقات الموسيقى
+
+SPECIFICS
+- لا تعديل داخل src/core في هذه المرحلة.
+
+FILES YOU MAY CREATE OR MODIFY
+assets-src/**, public/assets/**, src/assets/manifest.ts, src/render/{animations,fx}/*, src/audio/AudioManager.ts, tests/**
+Anything else: stop and ask.
+
+DO NOT BREAK
+Completed systems: Project Setup & Foundation; Player Movement & Controls; Map & Collision System; Stealth & Detection System; Guards AI; Security Cameras & Lasers; Doors, Keys & Puzzles; Vault & Heist Mechanics; Level Design System; Progression & Rewards; UI/UX.
+All existing tests must keep passing. Public event names and LevelData fields stay backward compatible.
+
+QUALITY BAR
+No `any`, no magic numbers, no TODO stubs presented as finished, no console errors,
+files focused on one responsibility, no per-frame allocations in hot loops.
+
+TESTS TO WRITE AND PASS
+- فحص وجود كل ملف في manifest
+- قياس FPS قبل وبعد
+- وضع تقليل الحركة
+
+KNOWN PITFALLS — AVOID
+- توليد صور بأحجام غير متسقة
+- تغيير منطق اللعب لأجل الرسم
+- أصول دون رخصة واضحة
+
+DEFINITION OF DONE
+- لا شكل مؤقتاً ولا Emoji
+- كل أصل مسجل في CREDITS.md مع رخصته
+- التحميل الأولي 5MB أو أقل
+- الصوت يبدأ بعد أول لمسة
+- npm run lint, npm test and npm run build succeed.
+
+WORKFLOW
+1) First reply with a short plan: files to touch, public interfaces, test list. Wait for approval.
+2) Implement. 3) Report: files changed, how to verify manually, what is NOT done, any assumption made.
+Do not claim a test passed unless you actually ran it.
+Phase 13: Save System
+ROLE: You are the senior gameplay engineer of VAULT 09.
+
+PROJECT CONTEXT
+VAULT 09 is a top-down 2D stealth/heist game: briefing → recon → infiltrate → evade deterministic guards,
+cameras and lasers → keys and puzzles → open vault → escape. Read AI_RULES.md and
+docs/VAULT_09_MASTER_PLAN.md before writing anything.
+
+TECHNICAL ARCHITECTURE
+TypeScript strict + Phaser 4.2.1 (rendering/input only) + React (UI) + Vite. src/core is pure and
+deterministic (fixed 60 Hz, seeded RNG), no Phaser/React/DOM. Systems talk through World + typed EventBus.
+
+CURRENT PHASE: 13 of 15 — Save System
+Goal: حفظ موثوق يقاوم التلف وتغير الإصدارات.
+Depends on: المرحلة 10
+
+IMPLEMENT
+- LocalStorageRepository
+- schemaVersion و migrations
+- نسخة احتياطية و checksum
+- تصدير واستيراد
+- التعامل مع منع التخزين
+
+SPECIFICS
+- احفظ عند: نهاية مهمة، شراء، تغيير إعداد.
+
+FILES YOU MAY CREATE OR MODIFY
+src/save/{LocalStorageRepository,schema,migrations}.ts, src/ui/screens/Settings.tsx, tests/**
+Anything else: stop and ask.
+
+DO NOT BREAK
+Completed systems: Project Setup & Foundation; Player Movement & Controls; Map & Collision System; Stealth & Detection System; Guards AI; Security Cameras & Lasers; Doors, Keys & Puzzles; Vault & Heist Mechanics; Level Design System; Progression & Rewards; UI/UX; Graphics, Animations & Audio.
+All existing tests must keep passing. Public event names and LevelData fields stay backward compatible.
+
+QUALITY BAR
+No `any`, no magic numbers, no TODO stubs presented as finished, no console errors,
+files focused on one responsibility, no per-frame allocations in hot loops.
+
+TESTS TO WRITE AND PASS
+- round-trip
+- بيانات تالفة وإصدار قديم
+- امتلاء الحصة ورمي استثناء
+
+KNOWN PITFALLS — AVOID
+- الكتابة كل إطار
+- مسح التقدم عند خطأ قراءة
+- الوثوق بملف مستورد دون تحقق
+
+DEFINITION OF DONE
+- التقدم يبقى بعد إغلاق المتصفح
+- ملف تالف ← استعادة النسخة الاحتياطية مع إشعار
+- منع التخزين لا يوقف اللعبة
+- npm run lint, npm test and npm run build succeed.
+
+WORKFLOW
+1) First reply with a short plan: files to touch, public interfaces, test list. Wait for approval.
+2) Implement. 3) Report: files changed, how to verify manually, what is NOT done, any assumption made.
+Do not claim a test passed unless you actually ran it.
+Phase 14: Optimization & QA
+ROLE: You are the senior gameplay engineer of VAULT 09.
+
+PROJECT CONTEXT
+VAULT 09 is a top-down 2D stealth/heist game: briefing → recon → infiltrate → evade deterministic guards,
+cameras and lasers → keys and puzzles → open vault → escape. Read AI_RULES.md and
+docs/VAULT_09_MASTER_PLAN.md before writing anything.
+
+TECHNICAL ARCHITECTURE
+TypeScript strict + Phaser 4.2.1 (rendering/input only) + React (UI) + Vite. src/core is pure and
+deterministic (fixed 60 Hz, seeded RNG), no Phaser/React/DOM. Systems talk through World + typed EventBus.
+
+CURRENT PHASE: 14 of 15 — Optimization & QA
+Goal: تحقيق ميزانيات الأداء وإغلاق الأخطاء.
+Depends on: المراحل 1–13
+
+IMPLEMENT
+- قياس على أجهزة حقيقية
+- تقليل تخصيص الذاكرة في الحلقة
+- تقسيم التحميل
+- مصفوفة القسم 11
+- ضبط الصعوبة من اختبار اللاعبين
+
+SPECIFICS
+- كل إصلاح خطأ يأتي مع اختبار يعيد إنتاجه أولاً.
+
+FILES YOU MAY CREATE OR MODIFY
+إصلاحات محددة، tests/**, docs/QA_REPORT.md, tests/**
+Anything else: stop and ask.
+
+DO NOT BREAK
+Completed systems: Project Setup & Foundation; Player Movement & Controls; Map & Collision System; Stealth & Detection System; Guards AI; Security Cameras & Lasers; Doors, Keys & Puzzles; Vault & Heist Mechanics; Level Design System; Progression & Rewards; UI/UX; Graphics, Animations & Audio; Save System.
+All existing tests must keep passing. Public event names and LevelData fields stay backward compatible.
+
+QUALITY BAR
+No `any`, no magic numbers, no TODO stubs presented as finished, no console errors,
+files focused on one responsibility, no per-frame allocations in hot loops.
+
+TESTS TO WRITE AND PASS
+- جلسة 30 دقيقة دون تزايد الذاكرة
+- كل اختبارات CI
+- Chrome و Safari و Firefox و Edge
+
+KNOWN PITFALLS — AVOID
+- تحسين دون قياس
+- إعادة هيكلة كبيرة في هذه المرحلة
+
+DEFINITION OF DONE
+- 60fps على الكمبيوتر و50fps أو أكثر على هاتف متوسط في L10
+- صفر أخطاء حرجة أو عالية
+- 5 لاعبين جدد على الأقل أنهوا L01–L03 دون مساعدة
+- npm run lint, npm test and npm run build succeed.
+
+WORKFLOW
+1) First reply with a short plan: files to touch, public interfaces, test list. Wait for approval.
+2) Implement. 3) Report: files changed, how to verify manually, what is NOT done, any assumption made.
+Do not claim a test passed unless you actually ran it.
+Phase 15: Final Release
+ROLE: You are the senior gameplay engineer of VAULT 09.
+
+PROJECT CONTEXT
+VAULT 09 is a top-down 2D stealth/heist game: briefing → recon → infiltrate → evade deterministic guards,
+cameras and lasers → keys and puzzles → open vault → escape. Read AI_RULES.md and
+docs/VAULT_09_MASTER_PLAN.md before writing anything.
+
+TECHNICAL ARCHITECTURE
+TypeScript strict + Phaser 4.2.1 (rendering/input only) + React (UI) + Vite. src/core is pure and
+deterministic (fixed 60 Hz, seeded RNG), no Phaser/React/DOM. Systems talk through World + typed EventBus.
+
+CURRENT PHASE: 15 of 15 — Final Release
+Goal: نشر v1.0 قابلة للتراجع.
+Depends on: المرحلة 14
+
+IMPLEMENT
+- بناء الإنتاج وإخفاء Debug
+- PWA أساسي
+- النشر ووسم الإصدار
+- CHANGELOG و CREDITS وسياسة خصوصية
+
+SPECIFICS
+- لا ميزات جديدة.
+
+FILES YOU MAY CREATE OR MODIFY
+vite.config.ts, public/manifest.webmanifest, public/sw.js, CHANGELOG.md, CREDITS.md, README.md, tests/**
+Anything else: stop and ask.
+
+DO NOT BREAK
+Completed systems: Project Setup & Foundation; Player Movement & Controls; Map & Collision System; Stealth & Detection System; Guards AI; Security Cameras & Lasers; Doors, Keys & Puzzles; Vault & Heist Mechanics; Level Design System; Progression & Rewards; UI/UX; Graphics, Animations & Audio; Save System; Optimization & QA.
+All existing tests must keep passing. Public event names and LevelData fields stay backward compatible.
+
+QUALITY BAR
+No `any`, no magic numbers, no TODO stubs presented as finished, no console errors,
+files focused on one responsibility, no per-frame allocations in hot loops.
+
+TESTS TO WRITE AND PASS
+- Smoke test على الرابط المنشور
+- تحديث من نسخة سابقة دون فقد الحفظ
+- العمل دون اتصال بعد أول تحميل
+
+KNOWN PITFALLS — AVOID
+- Service Worker يثبّت نسخة قديمة
+- بقاء أدوات Debug
+- حجز مسار يختلف عن مسار النشر
+
+DEFINITION OF DONE
+- الرابط العام يعمل على هاتف وكمبيوتر
+- لا مفاتيح أو أسرار في الحزمة
+- الوسم v1.0.0 موجود وخطة التراجع مجرَّبة
+- npm run lint, npm test and npm run build succeed.
+
+WORKFLOW
+1) First reply with a short plan: files to touch, public interfaces, test list. Wait for approval.
+2) Implement. 3) Report: files changed, how to verify manually, what is NOT done, any assumption made.
+Do not claim a test passed unless you actually ran it.
+تعليمة إصلاح خطأ (استخدمها بين المراحل)
+BUG in VAULT 09, phase <N>.
+Observed: <what happens>   Expected: <what should happen, cite doc section>
+Reproduce: level <id>, seed <seed>, steps <1,2,3>   Console: <errors>
+1) Explain the root cause before changing code. 2) Add a failing test that reproduces it.
+3) Apply the smallest fix, only in <files>. 4) Run all tests. Do not refactor unrelated code.
+تعليمة مراجعة قبل الدمج
+Review the changes of phase <N> against AI_RULES.md and section 12.3 of the plan.
+List: boundary violations, Phaser 3 APIs, non-determinism, missing tests, files touched outside the allowed list.
+Do not modify code; report only.

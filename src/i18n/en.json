@@ -1,0 +1,235 @@
+{
+  "appTitle": "VAULT 09",
+  "appSubtitle": "CASE FILE: VAULT 09",
+  "common": {
+    "back": "Back",
+    "close": "Close",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "continue": "Continue",
+    "retry": "Retry",
+    "start": "Start Operation",
+    "skip": "Skip",
+    "save": "Save",
+    "cash": "Cash",
+    "stars": "Stars",
+    "secondsShort": "s",
+    "parTime": "Par Time",
+    "locked": "Locked",
+    "unlocked": "Unlocked",
+    "levelPrefix": "Mission"
+  },
+  "menu": {
+    "play": "Continue Operation",
+    "levels": "Select Mission",
+    "daily": "Daily Challenge",
+    "dailyDone": "Completed Today",
+    "dailyReward": "Fixed Reward: 500",
+    "upgrades": "Upgrades & Gear",
+    "settings": "Settings",
+    "tagline": "Study the blueprint, plot your route, vanish without a trace."
+  },
+  "levels": {
+    "title": "Facility Blueprints",
+    "chapter1": "Chapter 1: The City — Fundamentals",
+    "chapter2": "Chapter 2: Cargo Harbor (Coming Soon)",
+    "gateRequired": "Requires 18 stars in previous chapter",
+    "unlockPrev": "Complete previous mission first",
+    "bestTime": "Best Time",
+    "difficulty": "Difficulty",
+    "vaultValue": "Vault Value"
+  },
+  "briefing": {
+    "brokerTitle": "Broker Brief — The Accountant",
+    "reconTitle": "Tactical Recon Preview",
+    "reconDisabled": "Recon disabled by today's Daily Challenge modifier",
+    "reconSpeed": "Speed",
+    "skipRecon": "Infiltrate Now",
+    "legendGuard": "Guard",
+    "legendCamera": "Camera",
+    "legendLaser": "Laser",
+    "legendVault": "Vault",
+    "legendExit": "Exit",
+    "objectivesTitle": "Mission Dossier"
+  },
+  "dailyMod": {
+    "mirror": "Horizontally Mirrored Map",
+    "no_tools": "No Tactical Tools",
+    "no_recon": "No Pre-Entry Recon",
+    "mandatory_loot": "All Loot Mandatory"
+  },
+  "hud": {
+    "objectiveKeyRed": "Recover Red Key",
+    "objectiveKeyBlue": "Recover Blue Key",
+    "objectiveNote": "Read Keypad Note",
+    "objectiveVault": "Crack the Vault",
+    "objectiveLoot": "Collect Remaining Loot",
+    "objectiveEscape": "Extract at Exit E",
+    "alarmQuiet": "Quiet",
+    "alarmSuspicious": "Suspicious",
+    "alarmAlert": "Alert",
+    "alarmTriggered": "Alarm",
+    "alarmLockdown": "LOCKDOWN",
+    "interact": "Interact",
+    "closetEnter": "Hide",
+    "closetExit": "Exit Locker",
+    "openDoor": "Unlock Door",
+    "hackTerminal": "Hack Terminal",
+    "crackVault": "Open Vault",
+    "sneak": "Sneak",
+    "walk": "Walk",
+    "run": "Run",
+    "hiding": "Hidden",
+    "decoy": "Decoy",
+    "emp": "EMP",
+    "scanner": "Scanner",
+    "decoyAimHint": "Tap map tile to throw decoy, or press 1 again to toss ahead",
+    "keypadCodeLabel": "Code",
+    "needRedKey": "Requires Red Key",
+    "needBlueKey": "Requires Blue Key",
+    "needTerminalGate": "Security gate controlled by terminal",
+    "terminalLocked": "Terminal locked out (10s)",
+    "checkpointSaved": "Checkpoint Saved"
+  },
+  "pause": {
+    "title": "Operation Paused",
+    "subtitle": "Simulation fully suspended",
+    "resume": "Resume",
+    "restart": "Restart Mission",
+    "settings": "Settings",
+    "quit": "Abort to Missions"
+  },
+  "settings": {
+    "title": "Settings & Accessibility",
+    "language": "Language",
+    "musicVolume": "Music Volume",
+    "sfxVolume": "SFX Volume",
+    "touchSize": "Touch Button Size",
+    "swapHands": "Swap Touch Controls Hands",
+    "reducedMotion": "Reduced Motion",
+    "highContrast": "High Contrast Mode",
+    "extendedTimeout": "Extended Puzzle Timeouts",
+    "saveSection": "Local Save Data",
+    "exportSave": "Export Save JSON",
+    "importSave": "Import Save JSON",
+    "resetSave": "Reset Progress",
+    "resetConfirm": "Tap again to confirm permanent wipe",
+    "importSuccess": "Save imported successfully",
+    "importError": "Invalid or corrupted save file",
+    "recoveredBackup": "Recovered backup save after primary corruption",
+    "storageBlocked": "Browser storage blocked; running in memory session only"
+  },
+  "puzzles": {
+    "warningThreat": "LIVE WORLD: GUARDS REMAIN ACTIVE",
+    "exitPuzzle": "Leave",
+    "keypadTitle": "Security Keypad",
+    "keypadHintKnown": "Recorded Code",
+    "keypadHintUnknown": "Find the note first (seeded per attempt)",
+    "keypadAttempts": "Errors",
+    "flowTitle": "Terminal Override — Conduit Flow",
+    "flowHint": "Rotate tiles to connect Power Source to Output",
+    "ringTitle": "Vault Tumbler — Timing Ring",
+    "ringHint": "Tap trigger or Space while needle aligns inside highlighted arc",
+    "ringTrigger": "Engage Tumbler",
+    "sequenceTitle": "Vault Cipher — Symbol Sequence",
+    "sequenceWatch": "Observe sequence...",
+    "sequenceRepeat": "Repeat symbols in exact order",
+    "wiringTitle": "Vault Bus — Logic Wiring",
+    "wiringHint": "Assign each colored wire to the port satisfying every rule",
+    "wiringRuleExact": "Wire {{wire}} -> Port {{port}}",
+    "wiringRuleNot": "Wire {{wire}} is NOT Port {{port}}",
+    "wiringRuleAbove": "Wire {{wireA}} is above Wire {{wireB}}",
+    "wiringRuleAdjacent": "Wire {{wireA}} is adjacent to Wire {{wireB}}",
+    "wireTeal": "Teal (Circle)",
+    "wireAmber": "Amber (Triangle)",
+    "wireCrimson": "Crimson (Square)",
+    "wireAzure": "Azure (Diamond)",
+    "wireViolet": "Violet (Hex)",
+    "stageLabel": "Lock"
+  },
+  "complete": {
+    "title": "Operation Complete",
+    "starCompletion": "Mission Cleared",
+    "starGhost": "Ghost (Alarm < 2)",
+    "starSpeed": "Speed (Within Par)",
+    "timeElapsed": "Elapsed Time",
+    "lootCollected": "Loot",
+    "toRewards": "Claim Payout"
+  },
+  "failed": {
+    "title": "Operation Compromised",
+    "reasonCaught": "Detected at close range by security.",
+    "reasonLockdown": "Security lockdown countdown (60s) expired.",
+    "snapshotTitle": "Detection Snapshot",
+    "hintCaught": "Hint: Use Sneak (C), shadows, or lockers (E) to stay clear of sight cones.",
+    "hintLockdown": "Hint: During lockdown, take the open West corridor straight to Exit E.",
+    "retryFull": "Instant Retry",
+    "retryCheckpoint": "From Checkpoint"
+  },
+  "rewards": {
+    "title": "Heist Payout",
+    "vaultBase": "Vault (First Clear)",
+    "replayBonus": "Replay Payout (20%)",
+    "lootBonus": "Full Loot Bonus (15%)",
+    "ghostBonus": "Ghost Star Bonus (15%)",
+    "speedBonus": "Speed Star Bonus (15%)",
+    "dailyBonus": "Daily Challenge Payout",
+    "totalEarned": "Total Credited",
+    "newAchievements": "Achievements Unlocked",
+    "toUpgrades": "Upgrades",
+    "nextMission": "Next Mission"
+  },
+  "upgrades": {
+    "title": "The Accountant's Armory",
+    "levelTag": "Tier",
+    "maxed": "MAX",
+    "buy": "Upgrade",
+    "confirmBuy": "Confirm Buy",
+    "shortage": "Need {{amount}} more cash",
+    "beforeAfter": "Effect: {{current}} -> {{next}}",
+    "items": {
+      "silent_boots": {
+        "name": "Silent Boots",
+        "desc": "Reduces footstep noise radius when walking and running.",
+        "effects": ["Standard", "-20% Noise", "-35% Noise"]
+      },
+      "night_suit": {
+        "name": "Night Suit",
+        "desc": "Tightens shadow stealth cover against observer ranges.",
+        "effects": ["0.50x", "0.45x Range", "0.40x Range"]
+      },
+      "nimble_hands": {
+        "name": "Nimble Hands",
+        "desc": "Widens the safe target arc on Ring vault locks.",
+        "effects": ["Standard", "+10% Arc", "+20% Arc"]
+      },
+      "decoy_pocket": {
+        "name": "Decoy Pocket",
+        "desc": "Increases acoustic decoy capacity on advanced missions.",
+        "effects": ["Base", "+1 Decoy", "+2 Decoys"]
+      },
+      "emp_cell": {
+        "name": "EMP Cell",
+        "desc": "Extends EMP camera and laser disruption duration.",
+        "effects": ["6s", "+2s (8s)", "+4s (10s)"]
+      },
+      "scanner_lens": {
+        "name": "Scanner Lens",
+        "desc": "Extends tactical patrol path scanner duration.",
+        "effects": ["5s", "+2s (7s)", "+4s (9s)"]
+      }
+    }
+  },
+  "achievements": {
+    "first_strike": "First Strike (Clear L01)",
+    "like_a_ghost": "Like a Ghost (5 Ghost Stars)",
+    "lightfoot": "Lightfoot (Clear Without Running)",
+    "collector": "Collector (All Ch.1 Loot)",
+    "no_tools": "No Tools (Clear L10 Toolless)",
+    "mastermind": "Mastermind (30 Stars)"
+  },
+  "orientation": {
+    "rotateTitle": "Rotate to Landscape",
+    "rotateDesc": "VAULT 09 is built for landscape orientation so cones and controls remain clear."
+  }
+}
