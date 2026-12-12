@@ -1,4 +1,5 @@
 import { ArrowLeft, Coins, Lock, Star, Timer } from 'lucide-react';
+import { resolveEnvironmentTheme } from '../../assets/manifest';
 import { ECONOMY_CONFIG } from '../../core/config';
 import type { LevelData } from '../../core/level/types';
 import type { I18nDict } from '../../i18n';
@@ -12,6 +13,57 @@ interface LevelSelectProps {
   dict: I18nDict;
   onSelectLevel: (levelId: number) => void;
   onBack: () => void;
+}
+
+function LevelBlueprintPreview({ level, unlocked }: { level: LevelData; unlocked: boolean }) {
+  const theme = resolveEnvironmentTheme(level.environment);
+  const rows = level.tiles;
+  const h = rows.length;
+  const w = rows[0]?.length ?? 16;
+
+  return (
+    <svg
+      aria-hidden="true"
+      style={{ direction: 'ltr', backgroundColor: theme.floorHex }}
+      viewBox={`0 0 ${w} ${h}`}
+      className={`w-full h-24 rounded-lg border ${
+        unlocked ? 'border-[#2C4166]' : 'border-[#1E2B42] opacity-50'
+      }`}
+      shapeRendering="crispEdges"
+    >
+      {rows.map((row, y) =>
+        row.split('').map((ch, x) => {
+          if (ch === '#' || ch === 'C') {
+            return <rect key={`${x}_${y}`} x={x} y={y} width={1} height={1} fill={theme.wallHex} />;
+          }
+          if (ch === 's') {
+            return <rect key={`${x}_${y}`} x={x} y={y} width={1} height={1} fill="#040812" fillOpacity={0.7} />;
+          }
+          if (ch === 'V') {
+            return <circle key={`${x}_${y}`} cx={x + 0.5} cy={y + 0.5} r={0.48} fill="#F2C94C" />;
+          }
+          if (ch === 'E') {
+            return (
+              <rect
+                key={`${x}_${y}`}
+                x={x + 0.15}
+                y={y + 0.15}
+                width={0.7}
+                height={0.7}
+                fill="none"
+                stroke="#35E0C2"
+                strokeWidth={0.2}
+              />
+            );
+          }
+          if (ch === 'S') {
+            return <circle key={`${x}_${y}`} cx={x + 0.5} cy={y + 0.5} r={0.35} fill="#35E0C2" />;
+          }
+          return null;
+        }),
+      )}
+    </svg>
+  );
 }
 
 export function LevelSelect({
@@ -67,25 +119,29 @@ export function LevelSelect({
               disabled={!lockState.unlocked}
               data-testid={`level-card-${lvl.id}`}
               onClick={() => onSelectLevel(lvl.id)}
-              className={`p-4 rounded-xl border text-start flex flex-col justify-between gap-3 min-h-40 transition-colors ${
+              className={`p-3.5 rounded-xl border text-start flex flex-col justify-between gap-3 min-h-52 transition-colors ${
                 lockState.unlocked
                   ? 'bg-[#151F32] border-[#3B5278] hover:border-[#35E0C2]'
                   : 'bg-[#101828] border-[#24324A] opacity-65 cursor-not-allowed'
               }`}
             >
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <span className="font-num text-xs text-[#35E0C2] font-bold">
-                    L{String(lvl.id).padStart(2, '0')}
-                  </span>
-                  <h2 className="text-base font-bold mt-0.5">{title}</h2>
-                  <p className="text-xs text-[#8EA2C2]">{lvl.environment}</p>
+              <div className="space-y-2.5 w-full">
+                <LevelBlueprintPreview level={lvl} unlocked={lockState.unlocked} />
+
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <span className="font-num text-xs text-[#35E0C2] font-bold">
+                      L{String(lvl.id).padStart(2, '0')}
+                    </span>
+                    <h2 className="text-base font-bold mt-0.5">{title}</h2>
+                    <p className="text-xs text-[#8EA2C2]">{lvl.environment}</p>
+                  </div>
+                  {!lockState.unlocked && <Lock className="w-4 h-4 text-[#FF4D5E] shrink-0" />}
                 </div>
-                {!lockState.unlocked && <Lock className="w-4 h-4 text-[#FF4D5E] shrink-0" />}
               </div>
 
               {lockState.unlocked ? (
-                <div className="space-y-2">
+                <div className="space-y-2 w-full">
                   <div className="flex items-center gap-1.5">
                     {[
                       rec?.stars.completion,

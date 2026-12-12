@@ -24,7 +24,6 @@ export class VisionConeView {
 
     const alarmBonus = world.alarm.level >= 3 ? DETECTION_CONFIG.alarmBonusRangeTiles : 0;
 
-    // Guards cones
     for (let i = 0; i < world.guards.length; i++) {
       const g = world.guards[i];
       this.drawCone(
@@ -39,7 +38,6 @@ export class VisionConeView {
       );
     }
 
-    // Security cameras cones (disabled cameras draw nothing)
     for (let i = 0; i < world.cameras.length; i++) {
       const c = world.cameras[i];
       if (c.permanentlyDisabled || c.disabledTimer > 0) continue;
@@ -88,27 +86,46 @@ export class VisionConeView {
         ? PALETTE.dangerNum
         : meter >= DETECTION_CONFIG.suspiciousThreshold
           ? PALETTE.warningNum
-          : PALETTE.accentNum;
+          : isCameraMountCheck
+            ? PALETTE.accentNum
+            : 0xf4cf76;
 
-    const fillAlpha = meter >= DETECTION_CONFIG.suspiciousThreshold ? 0.25 : 0.14;
-    const strokeAlpha = meter >= DETECTION_CONFIG.suspiciousThreshold ? 0.65 : 0.32;
+    const outerAlpha = meter >= DETECTION_CONFIG.suspiciousThreshold ? 0.22 : 0.11;
+    const innerAlpha = meter >= DETECTION_CONFIG.suspiciousThreshold ? 0.18 : 0.12;
+    const strokeAlpha = meter >= DETECTION_CONFIG.suspiciousThreshold ? 0.65 : 0.28;
 
-    const gfx = this.graphics;
-    gfx.fillStyle(color, fillAlpha);
-    gfx.lineStyle(1, color, strokeAlpha);
-
-    gfx.beginPath();
-    gfx.moveTo(originX * TILE_SIZE, originY * TILE_SIZE);
-
+    const hitPoints: Array<{ x: number; y: number }> = [];
     for (let r = 0; r <= rays; r++) {
       const a = facingRad - halfFov + (fovRad * r) / rays;
       const hit = castVisionRay(originX, originY, a, maxRange, isOpaque);
-      gfx.lineTo(hit.hitX * TILE_SIZE, hit.hitY * TILE_SIZE);
+      hitPoints.push({ x: hit.hitX * TILE_SIZE, y: hit.hitY * TILE_SIZE });
     }
 
+    const sx = originX * TILE_SIZE;
+    const sy = originY * TILE_SIZE;
+    const gfx = this.graphics;
+
+    // Outer ambient scan cone
+    gfx.fillStyle(color, outerAlpha);
+    gfx.lineStyle(1, color, strokeAlpha);
+    gfx.beginPath();
+    gfx.moveTo(sx, sy);
+    for (const pt of hitPoints) {
+      gfx.lineTo(pt.x, pt.y);
+    }
     gfx.closePath();
     gfx.fillPath();
     gfx.strokePath();
+
+    // Inner bright core beam (near-range focus)
+    gfx.fillStyle(color, innerAlpha);
+    gfx.beginPath();
+    gfx.moveTo(sx, sy);
+    for (const pt of hitPoints) {
+      gfx.lineTo(sx + (pt.x - sx) * 0.56, sy + (pt.y - sy) * 0.56);
+    }
+    gfx.closePath();
+    gfx.fillPath();
   }
 
   public destroy(): void {

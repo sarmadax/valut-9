@@ -21,20 +21,32 @@ export function Minimap({
     <svg
       style={{ direction: 'ltr' }}
       viewBox={`0 0 ${map.width} ${map.height}`}
-      className={`bg-[#0B1220] border border-[#3B5278] rounded ${className}`}
+      className={`bg-[#09101D] border border-[#3B5278] rounded ${className}`}
       shapeRendering="crispEdges"
     >
+      <defs>
+        <pattern id="minimapBpGrid" width="1" height="1" patternUnits="userSpaceOnUse">
+          <path d="M 1 0 L 0 0 0 1" fill="none" stroke="#35E0C2" strokeWidth="0.03" strokeOpacity="0.16" />
+        </pattern>
+      </defs>
+      <rect width={map.width} height={map.height} fill="url(#minimapBpGrid)" />
+
       {map.tiles.map((t, idx) => {
         const x = idx % map.width;
         const y = Math.floor(idx / map.width);
         if (t === 'wall' || t === 'camera_mount') {
-          return <rect key={idx} x={x} y={y} width={1} height={1} fill="#253654" />;
+          return (
+            <g key={idx}>
+              <rect x={x} y={y} width={1} height={1} fill="#1E2D47" />
+              <rect x={x + 0.08} y={y + 0.08} width={0.84} height={0.84} fill="#2A3E61" />
+            </g>
+          );
         }
         if (t === 'shadow') {
-          return <rect key={idx} x={x} y={y} width={1} height={1} fill="#070C16" />;
+          return <rect key={idx} x={x} y={y} width={1} height={1} fill="#040812" fillOpacity={0.78} />;
         }
         if (t === 'closet') {
-          return <rect key={idx} x={x + 0.15} y={y + 0.15} width={0.7} height={0.7} fill="#415B82" />;
+          return <rect key={idx} x={x + 0.16} y={y + 0.16} width={0.68} height={0.68} fill="#365078" />;
         }
         return null;
       })}
@@ -53,16 +65,16 @@ export function Minimap({
           <rect
             key={d.id}
             x={d.tileX + 0.1}
-            y={d.tileY + 0.25}
+            y={d.tileY + 0.28}
             width={0.8}
-            height={0.5}
+            height={0.44}
             fill={col}
             opacity={d.open ? 0.25 : 0.95}
           />
         );
       })}
 
-      {/* Uncollected Collectibles (always visible on blueprint minimap for fair planning) */}
+      {/* Uncollected Collectibles */}
       {map.collectibles
         .filter((c) => !c.collected)
         .map((c) => {
@@ -74,22 +86,22 @@ export function Minimap({
                 : c.kind === 'note'
                   ? '#E8EEF7'
                   : '#F2C94C';
-          return <circle key={c.id} cx={c.x} cy={c.y} r={0.3} fill={col} />;
+          return <circle key={c.id} cx={c.x} cy={c.y} r={0.28} fill={col} />;
         })}
 
       {/* Exit E */}
       <rect
-        x={map.exitX - 0.4}
-        y={map.exitY - 0.4}
-        width={0.8}
-        height={0.8}
-        fill="none"
+        x={map.exitX - 0.38}
+        y={map.exitY - 0.38}
+        width={0.76}
+        height={0.76}
+        fill="#0A1B26"
         stroke="#35E0C2"
-        strokeWidth={0.2}
+        strokeWidth={0.18}
       />
 
       {/* Vault V */}
-      <circle cx={map.vaultX} cy={map.vaultY} r={0.42} fill="#F2C94C" />
+      <circle cx={map.vaultX} cy={map.vaultY} r={0.44} fill="#253349" stroke="#F2C94C" strokeWidth={0.15} />
 
       {/* Guards (when Scanner active or Briefing/Fail snapshot) */}
       {showGuards &&
@@ -100,11 +112,13 @@ export function Minimap({
             cy={g.y}
             r={0.38}
             fill={g.state === 'Chase' ? '#FF4D5E' : '#FFB020'}
+            stroke="#09101D"
+            strokeWidth={0.1}
           />
         ))}
 
       {/* Player dot */}
-      <circle cx={playerX} cy={playerY} r={0.4} fill="#35E0C2" />
+      <circle cx={playerX} cy={playerY} r={0.4} fill="#35E0C2" stroke="#09101D" strokeWidth={0.1} />
 
       {/* Fail location cross */}
       {failMarker && (

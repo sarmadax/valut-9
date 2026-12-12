@@ -27,7 +27,19 @@
     "dailyReward": "Fixed Reward: 500",
     "upgrades": "Upgrades & Gear",
     "settings": "Settings",
-    "tagline": "Study the blueprint, plot your route, vanish without a trace."
+    "tagline": "Study the blueprint, plot your route, vanish without a trace.",
+    "continueTag": "Active Target",
+    "gearInstalled": "Gear Installed",
+    "langAudioTag": "AR / EN · Audio & Access",
+    "galleryTitle": "Operation Recon Gallery",
+    "slideHeroTitle": "Corridor Infiltration",
+    "slideHeroDesc": "Slip past sweeping laser grids and tight security sightlines.",
+    "slideVaultTitle": "Vault Breach & Extraction",
+    "slideVaultDesc": "Crack conduit flows, timing tumblers, and high-security locks.",
+    "slideMuseumTitle": "Surveillance & Patrol Evasion",
+    "slideMuseumDesc": "Read guard routes and camera sweeps before making your move.",
+    "slideOpsTitle": "Safehouse Tactical Bench",
+    "slideOpsDesc": "Upgrade silent boots, night suits, and EMP disruption gear."
   },
   "levels": {
     "title": "Facility Blueprints",

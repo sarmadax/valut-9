@@ -9,6 +9,24 @@ export class LaserView {
     this.graphics = scene.add.graphics().setDepth(5);
   }
 
+  private drawEmitterPod(gfx: Phaser.GameObjects.Graphics, x: number, y: number, glowCol: number, active: boolean): void {
+    // Ground ambient shadow
+    gfx.fillStyle(0x03060d, 0.55);
+    gfx.fillCircle(x + 1, y + 1.5, 7);
+
+    // Armored steel emitter housing
+    gfx.fillStyle(0x1f2d45, 1);
+    gfx.fillCircle(x, y, 6);
+    gfx.lineStyle(1.4, 0x627da8, 0.9);
+    gfx.strokeCircle(x, y, 6);
+
+    // Recessed lens diode
+    gfx.fillStyle(glowCol, active ? 0.35 : 0.18);
+    gfx.fillCircle(x, y, 4);
+    gfx.fillStyle(glowCol, 0.95);
+    gfx.fillCircle(x, y, 2.2);
+  }
+
   public sync(world: World): void {
     const gfx = this.graphics;
     gfx.clear();
@@ -24,8 +42,8 @@ export class LaserView {
       const x2 = (last.x + 0.5) * TILE_SIZE;
       const y2 = (last.y + 0.5) * TILE_SIZE;
 
-      // Emitter nodes
-      const nodeColor = l.permanentlyDisabled || l.disabledTimer > 0
+      const disabled = l.permanentlyDisabled || l.disabledTimer > 0;
+      const nodeColor = disabled
         ? 0x4b5c78
         : l.active
           ? PALETTE.dangerNum
@@ -33,12 +51,11 @@ export class LaserView {
             ? PALETTE.warningNum
             : PALETTE.accentNum;
 
-      gfx.fillStyle(nodeColor, 0.9);
-      gfx.fillCircle(x1, y1, 4);
-      gfx.fillCircle(x2, y2, 4);
+      this.drawEmitterPod(gfx, x1, y1, nodeColor, l.active && !disabled);
+      this.drawEmitterPod(gfx, x2, y2, nodeColor, l.active && !disabled);
 
-      if (l.permanentlyDisabled || l.disabledTimer > 0) {
-        gfx.lineStyle(1, 0x4b5c78, 0.3);
+      if (disabled) {
+        gfx.lineStyle(1, 0x4b5c78, 0.25);
         gfx.beginPath();
         gfx.moveTo(x1, y1);
         gfx.lineTo(x2, y2);
@@ -47,21 +64,33 @@ export class LaserView {
       }
 
       if (l.active) {
-        // Outer glow + solid core
-        gfx.lineStyle(7, PALETTE.dangerNum, 0.25);
+        // Multi-layered realistic optical laser beam: outer haze + saturated mid + white-hot core
+        gfx.lineStyle(9, PALETTE.dangerNum, 0.14);
         gfx.beginPath();
         gfx.moveTo(x1, y1);
         gfx.lineTo(x2, y2);
         gfx.strokePath();
 
-        gfx.lineStyle(2.5, PALETTE.dangerNum, 0.98);
+        gfx.lineStyle(4, PALETTE.dangerNum, 0.38);
+        gfx.beginPath();
+        gfx.moveTo(x1, y1);
+        gfx.lineTo(x2, y2);
+        gfx.strokePath();
+
+        gfx.lineStyle(1.8, 0xffb3ba, 0.96);
         gfx.beginPath();
         gfx.moveTo(x1, y1);
         gfx.lineTo(x2, y2);
         gfx.strokePath();
       } else if (l.warning) {
-        // 0.5s telegraph warning before blink turns on
-        gfx.lineStyle(2.5, PALETTE.warningNum, 0.78);
+        // Pre-ignition amber warning beam
+        gfx.lineStyle(4, PALETTE.warningNum, 0.25);
+        gfx.beginPath();
+        gfx.moveTo(x1, y1);
+        gfx.lineTo(x2, y2);
+        gfx.strokePath();
+
+        gfx.lineStyle(1.6, PALETTE.warningNum, 0.85);
         gfx.beginPath();
         gfx.moveTo(x1, y1);
         gfx.lineTo(x2, y2);

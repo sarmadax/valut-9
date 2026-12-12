@@ -516,104 +516,413 @@ function drawTexture(key: string, width: number, height: number): HTMLCanvasElem
   } else if (key === 'guard_head' || key === 'guard_chief_head') {
     drawGuardHead(ctx, cx, cy, key === 'guard_chief_head');
   } else if (key === 'camera_body') {
-    ctx.fillStyle = '#192740';
-    ctx.strokeStyle = '#E8EEF7';
-    ctx.lineWidth = 1.8;
-    ctx.fillRect(cx - 10, cy - 7, 17, 14);
-    ctx.strokeRect(cx - 10, cy - 7, 17, 14);
-    ctx.fillStyle = '#35E0C2';
-    ctx.fillRect(cx + 7, cy - 4, 4, 8);
-  } else if (key === 'terminal_unit') {
-    ctx.fillStyle = '#112236';
-    ctx.strokeStyle = '#35E0C2';
-    ctx.lineWidth = 2;
-    ctx.fillRect(6, 6, width - 12, height - 12);
-    ctx.strokeRect(6, 6, width - 12, height - 12);
-    ctx.fillStyle = '#1B3A54';
-    ctx.fillRect(10, 10, width - 20, height - 22);
-    ctx.strokeStyle = '#35E0C2';
+    // 64x64 armored surveillance dome & hooded camera assembly
+    ctx.fillStyle = 'rgba(3, 6, 14, 0.52)';
     ctx.beginPath();
-    ctx.moveTo(13, 16);
-    ctx.lineTo(25, 16);
-    ctx.moveTo(13, 21);
-    ctx.lineTo(22, 21);
-    ctx.stroke();
-  } else if (key === 'vault_door') {
-    ctx.beginPath();
-    ctx.arc(cx, cy, 18, 0, Math.PI * 2);
-    ctx.fillStyle = '#182438';
+    ctx.arc(cx + 2, cy + 3, 21, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#F2C94C';
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
+
+    // Base mounting ring
+    const baseGrad = ctx.createRadialGradient(cx - 4, cy - 4, 2, cx, cy, 17);
+    baseGrad.addColorStop(0, '#445778');
+    baseGrad.addColorStop(0.6, '#23314A');
+    baseGrad.addColorStop(1, '#101827');
+    ctx.fillStyle = baseGrad;
     ctx.beginPath();
-    ctx.arc(cx, cy, 9, 0, Math.PI * 2);
-    ctx.strokeStyle = '#E8EEF7';
+    ctx.arc(cx - 4, cy, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#090E18';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    // Articulated swivel housing pointing +X
+    const bodyGrad = ctx.createLinearGradient(cx - 8, cy - 12, cx + 18, cy + 12);
+    bodyGrad.addColorStop(0, '#5A7096');
+    bodyGrad.addColorStop(0.45, '#2A3A57');
+    bodyGrad.addColorStop(1, '#141D2E');
+    drawRoundedRect(ctx, cx - 8, cy - 11, 27, 22, 5);
+    ctx.fillStyle = bodyGrad;
+    ctx.fill();
+    ctx.strokeStyle = '#090E18';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    // Cooling vents & metallic edge bevel
+    ctx.strokeStyle = 'rgba(232, 238, 247, 0.22)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(cx - 4, cy - 6);
+    ctx.lineTo(cx + 8, cy - 6);
+    ctx.moveTo(cx - 4, cy);
+    ctx.lineTo(cx + 8, cy);
+    ctx.moveTo(cx - 4, cy + 6);
+    ctx.lineTo(cx + 8, cy + 6);
+    ctx.stroke();
+
+    // Hooded visor & recessed glass lens aperture
+    ctx.fillStyle = '#0A101B';
+    drawRoundedRect(ctx, cx + 16, cy - 9, 9, 18, 3);
+    ctx.fill();
+    ctx.strokeStyle = '#7E97BF';
     ctx.lineWidth = 1.6;
     ctx.stroke();
-    for (let i = 0; i < 4; i++) {
-      const a = (i * Math.PI) / 2;
+
+    const lensGrad = ctx.createRadialGradient(cx + 21, cy - 2, 1, cx + 21, cy, 6);
+    lensGrad.addColorStop(0, '#9BFCEB');
+    lensGrad.addColorStop(0.45, '#22B8A0');
+    lensGrad.addColorStop(1, '#071F24');
+    ctx.fillStyle = lensGrad;
+    ctx.beginPath();
+    ctx.ellipse(cx + 21, cy, 3.8, 6.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (key === 'terminal_unit') {
+    // 80x80 high-security brushed-steel data console
+    ctx.fillStyle = 'rgba(3, 6, 14, 0.56)';
+    drawRoundedRect(ctx, 11, 13, width - 18, height - 18, 9);
+    ctx.fill();
+
+    // Chassis shell
+    const chassisGrad = ctx.createLinearGradient(8, 8, width - 8, height - 8);
+    chassisGrad.addColorStop(0, '#364A6E');
+    chassisGrad.addColorStop(0.55, '#1D2B42');
+    chassisGrad.addColorStop(1, '#0F1827');
+    drawRoundedRect(ctx, 8, 8, width - 16, height - 16, 8);
+    ctx.fillStyle = chassisGrad;
+    ctx.fill();
+    ctx.strokeStyle = '#080D17';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    // Inner brushed bezel
+    drawRoundedRect(ctx, 13, 13, width - 26, height - 26, 5);
+    ctx.strokeStyle = 'rgba(130, 165, 210, 0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Glowing recessed CRT/OLED screen
+    const screenGrad = ctx.createLinearGradient(17, 17, width - 17, 47);
+    screenGrad.addColorStop(0, '#0D2B38');
+    screenGrad.addColorStop(0.5, '#154659');
+    screenGrad.addColorStop(1, '#091E28');
+    drawRoundedRect(ctx, 17, 17, width - 34, 30, 4);
+    ctx.fillStyle = screenGrad;
+    ctx.fill();
+    ctx.strokeStyle = '#35E0C2';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // Telemetry code lines + glass reflection
+    ctx.strokeStyle = 'rgba(53, 224, 194, 0.85)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(22, 24);
+    ctx.lineTo(44, 24);
+    ctx.moveTo(22, 31);
+    ctx.lineTo(54, 31);
+    ctx.moveTo(22, 38);
+    ctx.lineTo(38, 38);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(232, 245, 255, 0.14)';
+    ctx.beginPath();
+    ctx.moveTo(19, 18);
+    ctx.lineTo(width - 20, 18);
+    ctx.lineTo(width - 28, 29);
+    ctx.lineTo(19, 25);
+    ctx.closePath();
+    ctx.fill();
+
+    // Recessed keyboard deck & status keys
+    drawRoundedRect(ctx, 18, 52, width - 36, 13, 3);
+    ctx.fillStyle = '#0B121E';
+    ctx.fill();
+    ctx.strokeStyle = '#2B3F5E';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#6E88AE';
+    for (let kx = 22; kx <= 54; kx += 6) {
+      ctx.fillRect(kx, 55, 4, 3);
+      ctx.fillRect(kx, 60, 4, 2.5);
+    }
+  } else if (key === 'vault_door') {
+    // 92x92 armored circular bank vault bulkhead door
+    ctx.fillStyle = 'rgba(2, 5, 12, 0.65)';
+    ctx.beginPath();
+    ctx.arc(cx + 2, cy + 3, 38, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Outer armored collar
+    const rimGrad = ctx.createRadialGradient(cx - 8, cy - 8, 6, cx, cy, 37);
+    rimGrad.addColorStop(0, '#586A87');
+    rimGrad.addColorStop(0.65, '#253349');
+    rimGrad.addColorStop(1, '#0F1623');
+    ctx.beginPath();
+    ctx.arc(cx, cy, 36, 0, Math.PI * 2);
+    ctx.fillStyle = rimGrad;
+    ctx.fill();
+    ctx.strokeStyle = '#080C14';
+    ctx.lineWidth = 2.8;
+    ctx.stroke();
+
+    // Gold/brass locking flange ring
+    ctx.beginPath();
+    ctx.arc(cx, cy, 30, 0, Math.PI * 2);
+    ctx.strokeStyle = '#F2C94C';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // 8 recessed radial locking bolts
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      const bx = cx + Math.cos(a) * 26;
+      const by = cy + Math.sin(a) * 26;
+      ctx.fillStyle = '#A8B9D4';
+      ctx.beginPath();
+      ctx.arc(bx, by, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#0B101A';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    // Recessed inner safe plate
+    const plateGrad = ctx.createRadialGradient(cx - 5, cy - 5, 2, cx, cy, 22);
+    plateGrad.addColorStop(0, '#2B3A54');
+    plateGrad.addColorStop(1, '#101928');
+    ctx.beginPath();
+    ctx.arc(cx, cy, 21, 0, Math.PI * 2);
+    ctx.fillStyle = plateGrad;
+    ctx.fill();
+    ctx.strokeStyle = '#6F86AB';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // Multi-spoke titanium handwheel
+    ctx.strokeStyle = '#D9E4F5';
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 5; i++) {
+      const a = (i * Math.PI * 2) / 5 - 0.3;
       ctx.beginPath();
       ctx.moveTo(cx, cy);
-      ctx.lineTo(cx + Math.cos(a) * 14, cy + Math.sin(a) * 14);
+      ctx.lineTo(cx + Math.cos(a) * 16.5, cy + Math.sin(a) * 16.5);
       ctx.stroke();
     }
-  } else if (key === 'closet_locker') {
-    ctx.fillStyle = '#131D2E';
-    ctx.strokeStyle = '#5B749F';
-    ctx.lineWidth = 2;
-    ctx.fillRect(4, 4, width - 8, height - 8);
-    ctx.strokeRect(4, 4, width - 8, height - 8);
-    ctx.strokeStyle = '#3B5278';
-    ctx.lineWidth = 1.4;
-    for (let y = 11; y <= 31; y += 6) {
-      ctx.beginPath();
-      ctx.moveTo(10, y);
-      ctx.lineTo(width - 10, y);
-      ctx.stroke();
-    }
-  } else if (key === 'key_red' || key === 'key_blue') {
-    const col = key === 'key_red' ? '#FF4D5E' : '#4DA6FF';
-    ctx.strokeStyle = col;
-    ctx.fillStyle = col;
-    ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.arc(cx - 5, cy, 5, 0, Math.PI * 2);
+    ctx.arc(cx, cy, 16.5, 0, Math.PI * 2);
+    ctx.strokeStyle = '#E8EEF7';
+    ctx.lineWidth = 2.6;
     ctx.stroke();
+
+    // Central brass combination hub
+    const hubGrad = ctx.createRadialGradient(cx - 2, cy - 2, 1, cx, cy, 7.5);
+    hubGrad.addColorStop(0, '#FFE48A');
+    hubGrad.addColorStop(1, '#B3801E');
     ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(cx + 10, cy);
-    ctx.lineTo(cx + 10, cy + 4);
-    ctx.moveTo(cx + 6, cy);
-    ctx.lineTo(cx + 6, cy + 4);
-    ctx.stroke();
-  } else if (key === 'loot_gem') {
-    ctx.fillStyle = '#F2C94C';
-    ctx.strokeStyle = '#FFF3C4';
+    ctx.arc(cx, cy, 7.5, 0, Math.PI * 2);
+    ctx.fillStyle = hubGrad;
+    ctx.fill();
+    ctx.strokeStyle = '#0B101A';
     ctx.lineWidth = 1.5;
+    ctx.stroke();
+  } else if (key === 'closet_locker') {
+    // 84x84 top-down steel personnel locker cabinet
+    ctx.fillStyle = 'rgba(3, 6, 14, 0.56)';
+    drawRoundedRect(ctx, 10, 12, width - 16, height - 16, 7);
+    ctx.fill();
+
+    const lockerGrad = ctx.createLinearGradient(8, 8, width - 8, height - 8);
+    lockerGrad.addColorStop(0, '#374B6E');
+    lockerGrad.addColorStop(0.5, '#1D293E');
+    lockerGrad.addColorStop(1, '#101826');
+    drawRoundedRect(ctx, 8, 8, width - 16, height - 16, 6);
+    ctx.fillStyle = lockerGrad;
+    ctx.fill();
+    ctx.strokeStyle = '#080C15';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    // Chamfered top plate & center twin-door divider
+    drawRoundedRect(ctx, 13, 13, width - 26, height - 26, 3);
+    ctx.strokeStyle = '#5F79A6';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.strokeStyle = '#0C1320';
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.moveTo(cx, 4);
-    ctx.lineTo(width - 4, cy);
-    ctx.lineTo(cx, height - 4);
-    ctx.lineTo(4, cy);
+    ctx.moveTo(cx, 13);
+    ctx.lineTo(cx, height - 13);
+    ctx.stroke();
+
+    // Louvered ventilation slots on both halves
+    ctx.strokeStyle = '#090E18';
+    ctx.lineWidth = 2;
+    for (let y = 22; y <= 36; y += 6) {
+      ctx.beginPath();
+      ctx.moveTo(18, y);
+      ctx.lineTo(cx - 5, y);
+      ctx.moveTo(cx + 5, y);
+      ctx.lineTo(width - 18, y);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(232, 238, 247, 0.2)';
+    ctx.lineWidth = 1;
+    for (let y = 23.2; y <= 37.2; y += 6) {
+      ctx.beginPath();
+      ctx.moveTo(18, y);
+      ctx.lineTo(cx - 5, y);
+      ctx.moveTo(cx + 5, y);
+      ctx.lineTo(width - 18, y);
+      ctx.stroke();
+    }
+
+    // Recessed brushed handle latches
+    ctx.fillStyle = '#9FB4D6';
+    ctx.fillRect(cx - 7, height - 28, 3, 9);
+    ctx.fillRect(cx + 4, height - 28, 3, 9);
+  } else if (key === 'key_red' || key === 'key_blue') {
+    const isRed = key === 'key_red';
+    const lightCol = isRed ? '#FF808C' : '#8CC6FF';
+    const baseCol = isRed ? '#FF3B4E' : '#3A94FF';
+    const darkCol = isRed ? '#8C1524' : '#13468C';
+
+    ctx.fillStyle = 'rgba(2, 5, 12, 0.55)';
+    ctx.beginPath();
+    ctx.ellipse(cx + 1, cy + 3, 21, 13, -0.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(-0.32);
+
+    const keyGrad = ctx.createLinearGradient(-16, -10, 18, 10);
+    keyGrad.addColorStop(0, lightCol);
+    keyGrad.addColorStop(0.5, baseCol);
+    keyGrad.addColorStop(1, darkCol);
+
+    // Sculpted bow ring
+    ctx.fillStyle = keyGrad;
+    ctx.strokeStyle = '#090D16';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(-9, 0, 8.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner bow cutout
+    ctx.fillStyle = '#0E1523';
+    ctx.beginPath();
+    ctx.arc(-9, 0, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Blade + notched teeth
+    ctx.fillStyle = keyGrad;
+    ctx.beginPath();
+    ctx.moveTo(-2, -2.5);
+    ctx.lineTo(18, -2.5);
+    ctx.lineTo(18, 2.5);
+    ctx.lineTo(14, 2.5);
+    ctx.lineTo(14, 7.5);
+    ctx.lineTo(10, 7.5);
+    ctx.lineTo(10, 3);
+    ctx.lineTo(6, 3);
+    ctx.lineTo(6, 6.5);
+    ctx.lineTo(2, 6.5);
+    ctx.lineTo(2, 2.5);
+    ctx.lineTo(-2, 2.5);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-  } else if (key === 'note_pad') {
-    ctx.fillStyle = '#E8EEF7';
-    ctx.strokeStyle = '#35E0C2';
-    ctx.lineWidth = 1.8;
-    ctx.fillRect(6, 4, width - 12, height - 8);
-    ctx.strokeRect(6, 4, width - 12, height - 8);
-    ctx.strokeStyle = '#151F32';
+
+    // Specular edge sheen
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.moveTo(10, 11);
-    ctx.lineTo(18, 11);
-    ctx.moveTo(10, 15);
-    ctx.lineTo(18, 15);
-    ctx.moveTo(10, 19);
-    ctx.lineTo(15, 19);
+    ctx.moveTo(-1, -1.2);
+    ctx.lineTo(16, -1.2);
     ctx.stroke();
+    ctx.restore();
+  } else if (key === 'loot_gem') {
+    // 56x56 faceted gold/diamond relic
+    ctx.fillStyle = 'rgba(2, 5, 12, 0.55)';
+    ctx.beginPath();
+    ctx.ellipse(cx + 1, cy + 4, 17, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const gemGrad = ctx.createLinearGradient(10, 8, width - 10, height - 8);
+    gemGrad.addColorStop(0, '#FFF6CC');
+    gemGrad.addColorStop(0.45, '#F2C94C');
+    gemGrad.addColorStop(1, '#9E6E14');
+
+    ctx.fillStyle = gemGrad;
+    ctx.strokeStyle = '#FFF3C4';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, 7);
+    ctx.lineTo(width - 9, cy);
+    ctx.lineTo(cx, height - 7);
+    ctx.lineTo(9, cy);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Internal cut facets
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+    ctx.beginPath();
+    ctx.moveTo(cx, 7);
+    ctx.lineTo(cx + 9, cy - 4);
+    ctx.lineTo(cx, cy - 1);
+    ctx.lineTo(cx - 9, cy - 4);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(130, 82, 10, 0.55)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(cx, 7);
+    ctx.lineTo(cx, height - 7);
+    ctx.moveTo(9, cy);
+    ctx.lineTo(width - 9, cy);
+    ctx.stroke();
+  } else if (key === 'note_pad') {
+    // 56x56 crisp dossier clipboard with security cipher
+    ctx.fillStyle = 'rgba(2, 5, 12, 0.52)';
+    drawRoundedRect(ctx, 13, 10, width - 22, height - 16, 4);
+    ctx.fill();
+
+    const paperGrad = ctx.createLinearGradient(12, 8, width - 12, height - 8);
+    paperGrad.addColorStop(0, '#F5F8FC');
+    paperGrad.addColorStop(1, '#C9D6E8');
+    drawRoundedRect(ctx, 11, 8, width - 22, height - 16, 3);
+    ctx.fillStyle = paperGrad;
+    ctx.fill();
+    ctx.strokeStyle = '#35E0C2';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Top metallic clip
+    drawRoundedRect(ctx, cx - 9, 5, 18, 7, 2);
+    ctx.fillStyle = '#324666';
+    ctx.fill();
+    ctx.strokeStyle = '#0B1220';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // Cipher ink lines & red stamp
+    ctx.strokeStyle = '#1E2C45';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(17, 19);
+    ctx.lineTo(39, 19);
+    ctx.moveTo(17, 26);
+    ctx.lineTo(39, 26);
+    ctx.moveTo(17, 33);
+    ctx.lineTo(31, 33);
+    ctx.stroke();
+
+    ctx.fillStyle = '#FF4D5E';
+    ctx.fillRect(32, 37, 7, 5);
   }
 
   return canvas;
