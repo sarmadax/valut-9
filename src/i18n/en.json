@@ -19,12 +19,35 @@
     "unlocked": "Unlocked",
     "levelPrefix": "Mission"
   },
+  "difficulty": {
+    "title": "Difficulty",
+    "easy": "Easy",
+    "normal": "Normal",
+    "hard": "Hard",
+    "easyDesc": "Forgiving detection and calmer patrols",
+    "normalDesc": "Balanced progression across stages",
+    "hardDesc": "Sharper detection and faster sweeps (+25% cash)"
+  },
+  "controls": {
+    "title": "Controls",
+    "move": "WASD / Arrows: Move",
+    "run": "Shift: Run",
+    "sneak": "C: Sneak",
+    "interact": "E / Space: Interact",
+    "toolSelect": "1–6: Select Tool",
+    "toolUse": "Q: Use Tool",
+    "map": "Tab / M: Map",
+    "pause": "Esc: Pause"
+  },
   "menu": {
     "play": "Continue Operation",
     "levels": "Select Mission",
     "daily": "Daily Challenge",
     "dailyDone": "Completed Today",
     "dailyReward": "Fixed Reward: 500",
+    "challenges": "Special Challenges",
+    "challengesSub": "Tactical contracts with custom twists",
+    "completedTag": "Cleared",
     "upgrades": "Upgrades & Gear",
     "settings": "Settings",
     "tagline": "Study the blueprint, plot your route, vanish without a trace.",
@@ -44,8 +67,11 @@
   "levels": {
     "title": "Facility Blueprints",
     "chapter1": "Chapter 1: The City — Fundamentals",
-    "chapter2": "Chapter 2: Cargo Harbor (Coming Soon)",
+    "chapter2": "Chapter 2: Cargo Harbor — Advanced Ops",
+    "ch1Tab": "Ch.1: The City",
+    "ch2Tab": "Ch.2: Cargo Harbor",
     "gateRequired": "Requires 18 stars in previous chapter",
+    "chapterGateHint": "Unlocks at {{required}} Ch.1 stars & clearing Mission 10",
     "unlockPrev": "Complete previous mission first",
     "bestTime": "Best Time",
     "difficulty": "Difficulty",
@@ -54,7 +80,7 @@
   "briefing": {
     "brokerTitle": "Broker Brief — The Accountant",
     "reconTitle": "Tactical Recon Preview",
-    "reconDisabled": "Recon disabled by today's Daily Challenge modifier",
+    "reconDisabled": "Recon disabled by the active challenge modifier",
     "reconSpeed": "Speed",
     "skipRecon": "Infiltrate Now",
     "legendGuard": "Guard",
@@ -62,13 +88,52 @@
     "legendLaser": "Laser",
     "legendVault": "Vault",
     "legendExit": "Exit",
-    "objectivesTitle": "Mission Dossier"
+    "objectivesTitle": "Mission Dossier",
+    "activeModifiersTitle": "Active Operation Rules"
   },
   "dailyMod": {
     "mirror": "Horizontally Mirrored Map",
     "no_tools": "No Tactical Tools",
     "no_recon": "No Pre-Entry Recon",
-    "mandatory_loot": "All Loot Mandatory"
+    "mandatory_loot": "All Loot Mandatory",
+    "ghost_protocol": "Strict Ghost (Alarm 2 fails mission)",
+    "high_alert": "High Alert (+25% guard & camera speed)",
+    "no_running": "No Sprinting (Walk & Sneak only)",
+    "double_tools": "Surplus Arsenal (2x Tactical Tools)"
+  },
+  "challenges": {
+    "title": "Special Ops Challenges",
+    "subtitle": "Handcrafted contract operations with tactical twists and extra cash bounties.",
+    "bonusReward": "Bonus Bounty",
+    "launch": "Accept Contract",
+    "completed": "Cleared",
+    "rulesTitle": "Contract Rules",
+    "items": {
+      "silent_museum": {
+        "title": "Absolute Museum Silence",
+        "desc": "Infiltrate the museum gallery without sprinting and without ever raising Alarm 2."
+      },
+      "gadget_master": {
+        "title": "Gadget Master",
+        "desc": "Deploy double Decoys, EMPs, and Scanners while sweeping every piece of loot."
+      },
+      "blind_mansion": {
+        "title": "Blind Infiltration",
+        "desc": "Breach the mansion blind with zero recon briefing and no tactical tools."
+      },
+      "mirrored_vault": {
+        "title": "Mirrored Vault Lockdown",
+        "desc": "Navigate a horizontally mirrored Vault 09 against 25% faster patrols and cameras."
+      },
+      "harbor_phantom": {
+        "title": "Customs Phantom",
+        "desc": "Clean out the Cargo Customs Depot loot with zero margin for detection."
+      },
+      "offshore_apex": {
+        "title": "Offshore Apex",
+        "desc": "Ultimate test: Mirrored Offshore Vault, strict ghost, no recon, high-alert security."
+      }
+    }
   },
   "hud": {
     "objectiveKeyRed": "Recover Red Key",
@@ -95,13 +160,23 @@
     "decoy": "Decoy",
     "emp": "EMP",
     "scanner": "Scanner",
+    "decoyDesc": "Toss an acoustic coin (5-tile range) that lures nearby guards to investigate.",
+    "empDesc": "Emit a 3-tile electromagnetic pulse that temporarily disables cameras and lasers.",
+    "scannerDesc": "Broadcast a radar sweep that reveals guard patrols and waypoints.",
+    "scannerActive": "Scanner Active",
+    "toolsBarLabel": "Tactical Tool Belt",
     "decoyAimHint": "Tap map tile to throw decoy, or press 1 again to toss ahead",
+    "decoyAimCancel": "Cancel",
+    "lockedTool": "Unlocks {{level}}",
     "keypadCodeLabel": "Code",
     "needRedKey": "Requires Red Key",
     "needBlueKey": "Requires Blue Key",
     "needTerminalGate": "Security gate controlled by terminal",
     "terminalLocked": "Terminal locked out (10s)",
-    "checkpointSaved": "Checkpoint Saved"
+    "checkpointSaved": "Checkpoint Saved",
+    "guardAdapted": "Intel: Guards adapted their patrol routes!",
+    "adaptedGuardsTag": "Adapted Guards",
+    "slotUseHint": "Press Q to use"
   },
   "pause": {
     "title": "Operation Paused",
@@ -172,9 +247,11 @@
     "title": "Operation Compromised",
     "reasonCaught": "Detected at close range by security.",
     "reasonLockdown": "Security lockdown countdown (60s) expired.",
+    "reasonGhost": "Ghost Protocol breached: alarm escalated to Alert.",
     "snapshotTitle": "Detection Snapshot",
     "hintCaught": "Hint: Use Sneak (C), shadows, or lockers (E) to stay clear of sight cones.",
     "hintLockdown": "Hint: During lockdown, take the open West corridor straight to Exit E.",
+    "hintGhost": "Hint: Under Strict Ghost rules, avoid raising Alarm 2 at any cost.",
     "retryFull": "Instant Retry",
     "retryCheckpoint": "From Checkpoint"
   },
@@ -186,6 +263,7 @@
     "ghostBonus": "Ghost Star Bonus (15%)",
     "speedBonus": "Speed Star Bonus (15%)",
     "dailyBonus": "Daily Challenge Payout",
+    "challengeBonus": "Special Contract Bonus",
     "totalEarned": "Total Credited",
     "newAchievements": "Achievements Unlocked",
     "toUpgrades": "Upgrades",
@@ -199,6 +277,29 @@
     "confirmBuy": "Confirm Buy",
     "shortage": "Need {{amount}} more cash",
     "beforeAfter": "Effect: {{current}} -> {{next}}",
+    "purposeTitle": "Field Purpose & Tactical Use",
+    "previewAction": "Interactive Field Test",
+    "interactiveSimHint": "Click the test trigger to simulate the gear in action and compare upgrade tiers.",
+    "simTestStep": "Test Footstep Noise",
+    "simTestStealth": "Test Shadow Cover",
+    "simTestLock": "Test Tumbler Lock",
+    "simTestToss": "Toss Acoustic Decoy",
+    "simTestPulse": "Fire EMP Pulse",
+    "simTestScan": "Run Radar Sweep",
+    "simNoiseLabel": "Noise Radius",
+    "simStealthCover": "Shadow Detection",
+    "simArcLabel": "Safe Arc",
+    "simGuardLured": "Guard lured toward acoustic coin",
+    "simDevicesOffline": "Cameras & lasers offline for {{sec}}s",
+    "simRoutesRevealed": "Patrol routes revealed for {{sec}}s",
+    "purposes": {
+      "silent_boots": "Dampens sole impact while walking and running, shrinking the acoustic ring that alerts guards around corners.",
+      "night_suit": "Light-absorbing weave tightens your silhouette inside shadow tiles, cutting guard and camera sight range.",
+      "nimble_hands": "Precision tension picks widen the golden safe-catch arc on Ring vault locks, reducing misfire risk.",
+      "decoy_pocket": "Padded pouch adds acoustic brass coins. Aim and toss to pull patrolling guards away from doors and vaults (Key 1).",
+      "emp_cell": "High-discharge capacitor fires a 3-tile pulse around you, shutting down nearby cameras and laser grids (Key 2).",
+      "scanner_lens": "Directional radar lens reveals live guard positions and patrol waypoints across the field and minimap (Key 3)."
+    },
     "items": {
       "silent_boots": {
         "name": "Silent Boots",
@@ -238,7 +339,11 @@
     "lightfoot": "Lightfoot (Clear Without Running)",
     "collector": "Collector (All Ch.1 Loot)",
     "no_tools": "No Tools (Clear L10 Toolless)",
-    "mastermind": "Mastermind (30 Stars)"
+    "mastermind": "Mastermind (30 Stars)",
+    "harbor_breach": "Harbor Breach (Clear L11)",
+    "harbor_master": "Harbor Master (Clear L16)",
+    "challenge_specialist": "Contract Specialist (Clear a Special Challenge)",
+    "grand_collector": "Grand Collector (All L01–L16 Loot)"
   },
   "orientation": {
     "rotateTitle": "Rotate to Landscape",

@@ -1,4 +1,4 @@
-import { ECONOMY_CONFIG } from './config';
+import { DIFFICULTY_CONFIG, ECONOMY_CONFIG } from './config';
 import type { World } from './world/World';
 
 export interface StarBreakdown {
@@ -82,19 +82,20 @@ export function calculateMissionReward(
     lootCollectedBefore: false,
   };
 
-  const vaultBase = prev.completed ? 0 : v;
-  const replayBonus = prev.completed ? Math.round(v * ECONOMY_CONFIG.replayPercent) : 0;
+  const diffMult = DIFFICULTY_CONFIG[world.modifiers.difficulty ?? 'normal'].rewardMultiplier;
+  const vaultBase = prev.completed ? 0 : Math.round(v * diffMult);
+  const replayBonus = prev.completed ? Math.round(v * ECONOMY_CONFIG.replayPercent * diffMult) : 0;
 
   const lootBonus =
     allLoot && !prev.lootCollectedBefore
-      ? Math.round(v * ECONOMY_CONFIG.lootPercentOfVault)
+      ? Math.round(v * ECONOMY_CONFIG.lootPercentOfVault * diffMult)
       : 0;
 
   const ghostBonus =
-    stars.ghost && !prev.stars.ghost ? Math.round(v * ECONOMY_CONFIG.ghostStarPercent) : 0;
+    stars.ghost && !prev.stars.ghost ? Math.round(v * ECONOMY_CONFIG.ghostStarPercent * diffMult) : 0;
 
   const speedBonus =
-    stars.speed && !prev.stars.speed ? Math.round(v * ECONOMY_CONFIG.speedStarPercent) : 0;
+    stars.speed && !prev.stars.speed ? Math.round(v * ECONOMY_CONFIG.speedStarPercent * diffMult) : 0;
 
   const totalCash = vaultBase + replayBonus + lootBonus + ghostBonus + speedBonus;
 

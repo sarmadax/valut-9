@@ -24,6 +24,9 @@ export const ASSET_MANIFEST: readonly AssetManifestEntry[] = [
   { key: 'key_blue', category: 'prop', width: 56, height: 56, license: 'CC0-1.0 Procedural Vector' },
   { key: 'loot_gem', category: 'prop', width: 56, height: 56, license: 'CC0-1.0 Procedural Vector' },
   { key: 'note_pad', category: 'prop', width: 56, height: 56, license: 'CC0-1.0 Procedural Vector' },
+  { key: 'tool_decoy_coin', category: 'prop', width: 48, height: 48, license: 'CC0-1.0 Procedural Vector' },
+  { key: 'tool_emp_pod', category: 'prop', width: 48, height: 48, license: 'CC0-1.0 Procedural Vector' },
+  { key: 'tool_scanner_wave', category: 'prop', width: 64, height: 64, license: 'CC0-1.0 Procedural Vector' },
 ] as const;
 
 export interface EnvironmentTheme {
@@ -94,6 +97,34 @@ export function resolveEnvironmentTheme(environmentName: string): EnvironmentThe
       trimNum: 0x3a648c,
       accentStrokeHex: '#54AEFF',
       accentStrokeNum: 0x54aeff,
+    };
+  }
+  if (environmentName.includes('رصيف') || environmentName.includes('سفينة') || environmentName.includes('ميناء') || environmentName.includes('بحري')) {
+    return {
+      id: 'cargo_harbor',
+      floorHex: '#0D1824',
+      floorNum: 0x0d1824,
+      floorAltNum: 0x132436,
+      wallHex: '#1B2D40',
+      wallNum: 0x1b2d40,
+      wallTopNum: 0x264059,
+      trimNum: 0x3b6680,
+      accentStrokeHex: '#42B8D4',
+      accentStrokeNum: 0x42b8d4,
+    };
+  }
+  if (environmentName.includes('بيانات') || environmentName.includes('سيرفر') || environmentName.includes('برج')) {
+    return {
+      id: 'cyber_hub',
+      floorHex: '#101324',
+      floorNum: 0x101324,
+      floorAltNum: 0x181d36,
+      wallHex: '#202642',
+      wallNum: 0x202642,
+      wallTopNum: 0x2d365c,
+      trimNum: 0x524585,
+      accentStrokeHex: '#8E7BFF',
+      accentStrokeNum: 0x8e7bff,
     };
   }
   return {

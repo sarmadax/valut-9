@@ -1,11 +1,11 @@
-import type { InputGait, InputIntent } from './InputIntent';
+import type { InputGait, InputIntent, ToolSlot } from './InputIntent';
 
 export class TouchInputAdapter {
   private moveX = 0;
   private moveY = 0;
   private magnitude = 0;
   private interactQueued = false;
-  private toolQueued: 1 | 2 | 3 | null = null;
+  private toolQueued: ToolSlot | null = null;
   private sneakForced = false;
 
   public setStickVector(nx: number, ny: number): void {
@@ -29,7 +29,7 @@ export class TouchInputAdapter {
     this.sneakForced = !this.sneakForced;
   }
 
-  public triggerTool(tool: 1 | 2 | 3): void {
+  public triggerTool(tool: ToolSlot): void {
     this.toolQueued = tool;
   }
 
@@ -72,6 +72,7 @@ export function mergeInputIntents(kb: InputIntent, touch: InputIntent): InputInt
     sneakTogglePressed: kb.sneakTogglePressed || touch.sneakTogglePressed,
     interactPressed: kb.interactPressed || touch.interactPressed,
     selectedTool: touch.selectedTool ?? kb.selectedTool,
+    equippedSlot: touch.selectedTool ?? kb.equippedSlot ?? 1,
     toolAimTile: touch.toolAimTile ?? kb.toolAimTile,
     pausePressed: kb.pausePressed || touch.pausePressed,
     mapTogglePressed: kb.mapTogglePressed || touch.mapTogglePressed,

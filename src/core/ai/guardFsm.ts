@@ -1,5 +1,7 @@
 import { DETECTION_CONFIG, GUARD_CONFIG } from '../config';
+import type { CoreEventMap, EventBus } from '../events';
 import type { GuardEntity, GuardStateName, World } from '../world/World';
+import { adaptGuardPatrol, buildSmartSearchPoints } from './smartGuards';
 
 export interface FsmTransitionResult {
   nextState: GuardStateName;
@@ -13,6 +15,7 @@ export function stepGuardFsm(
   world: World,
   dt: number,
   distToPlayer: number,
+  bus?: EventBus<CoreEventMap>,
 ): FsmTransitionResult {
   let nextState: GuardStateName = guard.state;
   let shouldRadio = false;
@@ -47,7 +50,28 @@ export function stepGuardFsm(
           Math.hypot(guard.x - guard.investigateX, guard.y - guard.investigateY) < 0.35;
         if (atTarget || guard.currentPath.length === 0) {
           guard.stateTimer += dt;
-          if (guard.stateTimer >= GUARD_CONFIG.investigateHoldSeconds) {
+          const holdDuration =
+            guard.investigateKind === 'decoy'
+              ? GUARD_CONFIG.investigateHoldSeconds * Math.max(0.35, 1 - guard.decoySkepticism * 0.35)
+              : GUARD_CONFIG.investigateHoldSeconds;
+          if (guard.stateTimer >= holdDuration) {
+            if (guard.investigateKind === 'decoy') {
+              guard.decoySkepticism = Math.min(2, guard.decoySkepticism + 1);
+              adaptGuardPatrol(world, guard, guard.investigateX, guard.investigateY, 'skeptic', bus);
+            } else if (
+              guard.investigateKind === 'sight' ||
+              guard.investigateKind === 'door' ||
+              guard.investigateKind === 'noise'
+            ) {
+              adaptGuardPatrol(
+                world,
+                guard,
+                guard.investigateX,
+                guard.investigateY,
+                guard.investigateKind === 'door' ? 'door' : 'hotspot',
+                bus,
+              );
+            }
             nextState = 'Return';
           }
         }
@@ -85,6 +109,14 @@ export function stepGuardFsm(
       case 'Search':
         guard.stateTimer += dt;
         if (guard.stateTimer >= GUARD_CONFIG.searchDurationSeconds) {
+          adaptGuardPatrol(
+            world,
+            guard,
+            guard.lastSeenPlayerX,
+            guard.lastSeenPlayerY,
+            'hotspot',
+            bus,
+          );
           nextState = 'Return';
         }
         break;
@@ -113,23 +145,20 @@ export function stepGuardFsm(
       guard.chaseSightLostTimer = 0;
       guard.chaseRadioTimer = 0;
       guard.radioReported = false;
+      guard.investigateKind = 'sight';
       guard.investigateX = guard.lastSeenPlayerX;
       guard.investigateY = guard.lastSeenPlayerY;
     } else if (nextState === 'Investigate') {
+      if (guard.investigateKind === 'none') {
+        guard.investigateKind = 'sight';
+      }
       guard.investigateX = guard.lastSeenPlayerX || guard.investigateX;
       guard.investigateY = guard.lastSeenPlayerY || guard.investigateY;
     } else if (nextState === 'Search') {
-      guard.searchPoints = [
-        { x: guard.lastSeenPlayerX, y: guard.lastSeenPlayerY },
-        { x: guard.lastSeenPlayerX + 1.5, y: guard.lastSeenPlayerY },
-        { x: guard.lastSeenPlayerX - 1.5, y: guard.lastSeenPlayerY },
-        { x: guard.lastSeenPlayerX, y: guard.lastSeenPlayerY + 1.5 },
-      ].filter((pt) => {
-        const tx = Math.floor(pt.x);
-        const ty = Math.floor(pt.y);
-        return world.grid.inBounds(tx, ty) && !world.grid.isSolid(tx, ty, true);
-      });
+      guard.searchPoints = buildSmartSearchPoints(world, guard);
       guard.searchIndex = 0;
+    } else if (nextState === 'Return' || nextState === 'Patrol') {
+      guard.investigateKind = 'none';
     }
   }
 

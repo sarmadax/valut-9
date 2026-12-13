@@ -10,7 +10,7 @@ import { GuardSystem } from '../../core/systems/GuardSystem';
 import { LaserSystem } from '../../core/systems/LaserSystem';
 import { World, type ModifierSet } from '../../core/world/World';
 import type { I18nDict } from '../../i18n';
-import type { LanguageCode } from '../../save/schema';
+import type { DifficultyMode, LanguageCode } from '../../save/schema';
 
 interface BriefingProps {
   level: LevelData;
@@ -18,6 +18,8 @@ interface BriefingProps {
   modifiers: ModifierSet;
   allowRecon: boolean;
   language: LanguageCode;
+  difficulty?: DifficultyMode;
+  onChangeDifficulty?: (mode: DifficultyMode) => void;
   dict: I18nDict;
   onStart: () => void;
   onBack: () => void;
@@ -149,6 +151,8 @@ export function Briefing({
   modifiers,
   allowRecon,
   language,
+  difficulty = 'normal',
+  onChangeDifficulty,
   dict,
   onStart,
   onBack,
@@ -202,6 +206,16 @@ export function Briefing({
 
   const title = language === 'ar' ? level.name : level.nameEn;
   const theme = resolveEnvironmentTheme(level.environment);
+
+  const activeRules: string[] = [];
+  if (modifiers.mirrorMap) activeRules.push(dict.dailyMod.mirror);
+  if (modifiers.disableTools) activeRules.push(dict.dailyMod.no_tools);
+  if (!allowRecon) activeRules.push(dict.dailyMod.no_recon);
+  if (modifiers.mandatoryAllLoot) activeRules.push(dict.dailyMod.mandatory_loot);
+  if (modifiers.ghostOnly) activeRules.push(dict.dailyMod.ghost_protocol);
+  if (modifiers.fastGuards) activeRules.push(dict.dailyMod.high_alert);
+  if (modifiers.noRunning) activeRules.push(dict.dailyMod.no_running);
+  if (modifiers.doubleTools && !modifiers.disableTools) activeRules.push(dict.dailyMod.double_tools);
 
   return (
     <div className="min-h-screen w-full bg-[#0B1220] text-[#E8EEF7] p-4 sm:p-6 flex flex-col gap-4">
@@ -479,7 +493,62 @@ export function Briefing({
                 <span className="text-[#9DB0CE]">{dict.levels.difficulty}</span>
                 <span className="font-num font-bold">{level.difficulty}/6</span>
               </div>
+              <div className="pt-2 border-t border-[#1E2B44] flex flex-col gap-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[#9DB0CE]">{dict.difficulty.title}</span>
+                  {!onChangeDifficulty && (
+                    <span className="font-bold text-[#35E0C2]">{dict.difficulty[difficulty]}</span>
+                  )}
+                </div>
+                {onChangeDifficulty && (
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {(['easy', 'normal', 'hard'] as const).map((mode) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        onClick={() => onChangeDifficulty(mode)}
+                        className={`min-h-10 px-2 rounded border text-xs font-bold whitespace-nowrap ${
+                          difficulty === mode
+                            ? 'bg-[#35E0C2] text-[#0B1220] border-[#35E0C2]'
+                            : 'bg-[#151F32] text-[#E8EEF7] border-[#3B5278] hover:border-[#35E0C2]'
+                        }`}
+                      >
+                        {dict.difficulty[mode]}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
+
+            <div className="p-3 rounded-lg bg-[#0B1220] border border-[#3B5278] space-y-1.5 text-xs">
+              <div className="font-bold text-[#35E0C2]">{dict.controls.title}</div>
+              <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-[#9DB0CE] font-num">
+                <span>{dict.controls.move}</span>
+                <span>{dict.controls.run}</span>
+                <span>{dict.controls.sneak}</span>
+                <span>{dict.controls.interact}</span>
+                <span>{dict.controls.toolSelect}</span>
+                <span>{dict.controls.toolUse}</span>
+                <span>{dict.controls.map}</span>
+                <span>{dict.controls.pause}</span>
+              </div>
+            </div>
+
+            {activeRules.length > 0 && (
+              <div className="p-3 rounded-lg bg-[#0B1220] border border-[#F2C94C]/50 space-y-1.5 text-xs">
+                <div className="font-bold text-[#F2C94C] pb-1 border-b border-[#253552]">
+                  {dict.briefing.activeModifiersTitle}
+                </div>
+                <ul className="divide-y divide-[#1E2B44]">
+                  {activeRules.map((rule, idx) => (
+                    <li key={idx} className="py-1.5 text-[#E8EEF7] leading-snug">
+                      {rule}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
 
           <button

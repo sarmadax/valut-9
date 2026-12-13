@@ -57,7 +57,7 @@ export class DoorSystem {
         continue;
       }
 
-      this.openDoor(door, 'player', bus);
+      this.openDoor(world, door, 'player', bus);
       bus.emit('noise.emitted', {
         x: door.tileX + 0.5,
         y: door.tileY + 0.5,
@@ -70,7 +70,7 @@ export class DoorSystem {
       const doorId = this.pendingKeypads.shift()!;
       const door = world.doors.find((d) => d.id === doorId);
       if (door && !door.open) {
-        this.openDoor(door, 'keypad', bus);
+        this.openDoor(world, door, 'keypad', bus);
       }
     }
 
@@ -79,7 +79,7 @@ export class DoorSystem {
       for (let i = 0; i < world.doors.length; i++) {
         const door = world.doors[i];
         if (door.color === 'gate' && !door.open) {
-          this.openDoor(door, by, bus);
+          this.openDoor(world, door, by, bus);
         }
       }
     }
@@ -95,15 +95,22 @@ export class DoorSystem {
           d.closeTimer = 0.25;
         } else {
           d.open = false;
+          const idx = world.guardMemory.playerOpenedDoorIds.indexOf(d.id);
+          if (idx >= 0) world.guardMemory.playerOpenedDoorIds.splice(idx, 1);
           bus.emit('door.closed', { doorId: d.id, x: d.tileX, y: d.tileY });
         }
       }
     }
   }
 
-  private openDoor(door: DoorState, by: string, bus: EventBus<CoreEventMap>): void {
+  private openDoor(world: World, door: DoorState, by: string, bus: EventBus<CoreEventMap>): void {
     door.open = true;
     door.closeTimer = 0;
+    if ((by === 'player' || by === 'keypad') && door.color !== 'gate') {
+      if (!world.guardMemory.playerOpenedDoorIds.includes(door.id)) {
+        world.guardMemory.playerOpenedDoorIds.push(door.id);
+      }
+    }
     bus.emit('door.opened', {
       doorId: door.id,
       x: door.tileX,

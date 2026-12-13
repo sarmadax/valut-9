@@ -55,6 +55,20 @@ export function PauseScreen({ dict, onResume, onRestart, onSettings, onQuit }: P
           <LogOut className="w-4 h-4" />
           <span>{dict.pause.quit}</span>
         </button>
+
+        <div className="mt-2 pt-3 border-t border-[#293B5A]">
+          <div className="text-[11px] font-bold text-[#35E0C2] mb-2">{dict.controls.title}</div>
+          <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-[#9DB0CE] font-num">
+            <span>{dict.controls.move}</span>
+            <span>{dict.controls.run}</span>
+            <span>{dict.controls.sneak}</span>
+            <span>{dict.controls.interact}</span>
+            <span>{dict.controls.toolSelect}</span>
+            <span>{dict.controls.toolUse}</span>
+            <span>{dict.controls.map}</span>
+            <span>{dict.controls.pause}</span>
+          </div>
+        </div>
       </div>
     </div>
   );

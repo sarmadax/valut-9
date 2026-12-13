@@ -1,10 +1,12 @@
 import type { RewardBreakdown } from '../core/scoring';
 import type { AchievementSpec } from '../progression/achievements';
+import type { SpecialChallengeSpec } from '../progression/challenges';
 import type { DailyChallengeSpec } from '../progression/daily';
 
 export type ScreenName =
   | 'MainMenu'
   | 'LevelSelect'
+  | 'Challenges'
   | 'Briefing'
   | 'Gameplay'
   | 'Pause'
@@ -18,19 +20,28 @@ export interface AppMachineState {
   screen: ScreenName;
   selectedLevelId: number;
   dailyChallenge: DailyChallengeSpec | null;
+  activeChallenge: SpecialChallengeSpec | null;
   runSeed: number;
   settingsReturnTo: 'MainMenu' | 'Pause';
   lastReward: RewardBreakdown | null;
+  lastChallengeBonus: number;
   lastElapsedSeconds: number;
   lastAchievements: AchievementSpec[];
 }
 
 export type AppAction =
   | { type: 'OPEN_LEVEL_SELECT' }
+  | { type: 'OPEN_CHALLENGES' }
   | { type: 'OPEN_UPGRADES' }
   | { type: 'OPEN_SETTINGS'; from: 'MainMenu' | 'Pause' }
   | { type: 'BACK_FROM_SETTINGS' }
-  | { type: 'OPEN_BRIEFING'; levelId: number; seed: number; daily?: DailyChallengeSpec | null }
+  | {
+      type: 'OPEN_BRIEFING';
+      levelId: number;
+      seed: number;
+      daily?: DailyChallengeSpec | null;
+      challenge?: SpecialChallengeSpec | null;
+    }
   | { type: 'START_GAMEPLAY'; seed: number }
   | { type: 'PAUSE_GAME' }
   | { type: 'RESUME_GAME' }
@@ -41,6 +52,7 @@ export type AppAction =
       reward: RewardBreakdown;
       elapsedSeconds: number;
       achievements: AchievementSpec[];
+      challengeBonus?: number;
     }
   | { type: 'MISSION_FAILED' }
   | { type: 'GO_REWARDS' }
@@ -52,9 +64,11 @@ export function createInitialAppState(initialSeed = 1001): AppMachineState {
     screen: 'MainMenu',
     selectedLevelId: 1,
     dailyChallenge: null,
+    activeChallenge: null,
     runSeed: initialSeed,
     settingsReturnTo: 'MainMenu',
     lastReward: null,
+    lastChallengeBonus: 0,
     lastElapsedSeconds: 0,
     lastAchievements: [],
   };
@@ -63,7 +77,9 @@ export function createInitialAppState(initialSeed = 1001): AppMachineState {
 export function appReducer(state: AppMachineState, action: AppAction): AppMachineState {
   switch (action.type) {
     case 'OPEN_LEVEL_SELECT':
-      return { ...state, screen: 'LevelSelect', dailyChallenge: null };
+      return { ...state, screen: 'LevelSelect', dailyChallenge: null, activeChallenge: null };
+    case 'OPEN_CHALLENGES':
+      return { ...state, screen: 'Challenges', dailyChallenge: null, activeChallenge: null };
     case 'OPEN_UPGRADES':
       return { ...state, screen: 'Upgrades' };
     case 'OPEN_SETTINGS':
@@ -77,6 +93,7 @@ export function appReducer(state: AppMachineState, action: AppAction): AppMachin
         selectedLevelId: action.levelId,
         runSeed: action.seed,
         dailyChallenge: action.daily ?? null,
+        activeChallenge: action.challenge ?? null,
       };
     case 'START_GAMEPLAY':
       return {
@@ -84,6 +101,7 @@ export function appReducer(state: AppMachineState, action: AppAction): AppMachin
         screen: 'Gameplay',
         runSeed: action.seed,
         lastReward: null,
+        lastChallengeBonus: 0,
         lastAchievements: [],
       };
     case 'PAUSE_GAME':
@@ -91,14 +109,15 @@ export function appReducer(state: AppMachineState, action: AppAction): AppMachin
     case 'RESUME_GAME':
       return state.screen === 'Pause' ? { ...state, screen: 'Gameplay' } : state;
     case 'QUIT_TO_LEVELS':
-      return { ...state, screen: 'LevelSelect', dailyChallenge: null };
+      return { ...state, screen: 'LevelSelect', dailyChallenge: null, activeChallenge: null };
     case 'QUIT_TO_MENU':
-      return { ...state, screen: 'MainMenu', dailyChallenge: null };
+      return { ...state, screen: 'MainMenu', dailyChallenge: null, activeChallenge: null };
     case 'MISSION_COMPLETE':
       return {
         ...state,
         screen: 'Complete',
         lastReward: action.reward,
+        lastChallengeBonus: action.challengeBonus ?? 0,
         lastElapsedSeconds: action.elapsedSeconds,
         lastAchievements: action.achievements,
       };
@@ -112,6 +131,7 @@ export function appReducer(state: AppMachineState, action: AppAction): AppMachin
         screen: 'Gameplay',
         runSeed: action.seed,
         lastReward: null,
+        lastChallengeBonus: 0,
         lastAchievements: [],
       };
     case 'RETRY_CHECKPOINT':

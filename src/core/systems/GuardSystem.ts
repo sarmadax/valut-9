@@ -1,7 +1,8 @@
 import { findTilePathAStar } from '../ai/astar';
 import { stepGuardFsm } from '../ai/guardFsm';
 import { getGuardSpeedForState } from '../ai/guardStates';
-import { GUARD_CONFIG, INTERACTION_CONFIG } from '../config';
+import { assignFlankPartner, scanForPlayerOpenedDoors } from '../ai/smartGuards';
+import { DIFFICULTY_CONFIG, GUARD_CONFIG, INTERACTION_CONFIG, getStageDifficultyScale } from '../config';
 import type { CoreEventMap, EventBus } from '../events';
 import { angleDiffRad, normalizeAngleRad } from '../math/los';
 import type { GuardEntity, World } from '../world/World';
@@ -19,13 +20,14 @@ export class GuardSystem {
           ? Infinity
           : Math.hypot(player.x - g.x, player.y - g.y);
 
-      const fsmRes = stepGuardFsm(g, world, dt, distToPlayer);
+      const fsmRes = stepGuardFsm(g, world, dt, distToPlayer, bus);
 
       if (fsmRes.enteredNewState) {
         bus.emit('guard.state', { guardId: g.id, state: g.state, x: g.x, y: g.y });
       }
       if (fsmRes.shouldRadio) {
         bus.emit('guard.radio', { guardId: g.id, x: g.x, y: g.y });
+        assignFlankPartner(world, g, bus);
         bus.emit('alarm.raised', {
           level: 3,
           prevLevel: world.alarm.level,
@@ -51,8 +53,12 @@ export class GuardSystem {
         return;
       }
 
+      if (g.state === 'Patrol') {
+        scanForPlayerOpenedDoors(world, g, bus);
+      }
+
       this.updateMovement(g, world, dt, bus);
-      this.updateFacing(g, dt);
+      this.updateFacing(g, world, dt);
     }
   }
 
@@ -62,7 +68,9 @@ export class GuardSystem {
     dt: number,
     bus: EventBus<CoreEventMap>,
   ): void {
-    const speed = getGuardSpeedForState(g.state);
+    const baseSpeed = getGuardSpeedForState(g.state);
+    const diffMult = DIFFICULTY_CONFIG[world.modifiers.difficulty ?? 'normal'].guardSpeedMultiplier;
+    const speed = baseSpeed * diffMult * (world.modifiers.fastGuards ? 1.25 : 1);
     if (speed <= 0) {
       if (g.state === 'Suspicious') {
         g.targetFacingRad = Math.atan2(g.investigateY - g.y, g.investigateX - g.x);
@@ -184,12 +192,13 @@ export class GuardSystem {
     g.targetFacingRad = Math.atan2(ny, nx);
   }
 
-  private updateFacing(g: GuardEntity, dt: number): void {
+  private updateFacing(g: GuardEntity, world: World, dt: number): void {
     if (g.turnTelegraphTimer > 0) {
       g.turnTelegraphTimer = Math.max(0, g.turnTelegraphTimer - dt);
     }
     const diff = angleDiffRad(g.facingRad, g.targetFacingRad);
-    const maxStep = GUARD_CONFIG.turnSpeedRadPerSec * dt;
+    const stageTurn = getStageDifficultyScale(world.level.difficulty).turnSpeedMultiplier;
+    const maxStep = GUARD_CONFIG.turnSpeedRadPerSec * stageTurn * dt;
     if (Math.abs(diff) <= maxStep) {
       g.facingRad = g.targetFacingRad;
     } else {

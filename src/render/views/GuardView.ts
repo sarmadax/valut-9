@@ -92,12 +92,17 @@ export class GuardView {
     const dt = Math.max(0, world.simTime - this.prevSimTime);
     this.prevSimTime = world.simTime;
 
-    // Draw patrol path lines when Scanner tool active
+    // Draw directional patrol path lines, waypoints & tracking rings when Scanner active
     this.scannerGraphics.clear();
     if (world.inventory.scannerTimer > 0) {
-      this.scannerGraphics.lineStyle(2, PALETTE.accentNum, 0.55);
+      const pulse = 0.55 + Math.sin(world.simTime * 6) * 0.2;
       for (const g of world.guards) {
+        // Tracking ring beneath guard
+        this.scannerGraphics.lineStyle(1.6, PALETTE.accentNum, pulse);
+        this.scannerGraphics.strokeCircle(g.x * TILE_SIZE, g.y * TILE_SIZE, 22);
+
         if (g.patrolPath.length < 2) continue;
+        this.scannerGraphics.lineStyle(2, PALETTE.accentNum, 0.55);
         this.scannerGraphics.beginPath();
         this.scannerGraphics.moveTo(g.patrolPath[0].x * TILE_SIZE, g.patrolPath[0].y * TILE_SIZE);
         for (let i = 1; i < g.patrolPath.length; i++) {
@@ -105,6 +110,29 @@ export class GuardView {
         }
         this.scannerGraphics.closePath();
         this.scannerGraphics.strokePath();
+
+        // Waypoint nodes & directional midpoint chevrons
+        for (let i = 0; i < g.patrolPath.length; i++) {
+          const curr = g.patrolPath[i];
+          const next = g.patrolPath[(i + 1) % g.patrolPath.length];
+          const cx = curr.x * TILE_SIZE;
+          const cy = curr.y * TILE_SIZE;
+          const nx = next.x * TILE_SIZE;
+          const ny = next.y * TILE_SIZE;
+
+          this.scannerGraphics.fillStyle(PALETTE.accentNum, 0.85);
+          this.scannerGraphics.fillCircle(cx, cy, 3.2);
+
+          const mx = (cx + nx) * 0.5;
+          const my = (cy + ny) * 0.5;
+          const dir = Math.atan2(ny - cy, nx - cx);
+          this.scannerGraphics.lineStyle(1.8, 0x9fffe9, 0.85);
+          this.scannerGraphics.beginPath();
+          this.scannerGraphics.moveTo(mx - Math.cos(dir - 0.5) * 6, my - Math.sin(dir - 0.5) * 6);
+          this.scannerGraphics.lineTo(mx, my);
+          this.scannerGraphics.lineTo(mx - Math.cos(dir + 0.5) * 6, my - Math.sin(dir + 0.5) * 6);
+          this.scannerGraphics.strokePath();
+        }
       }
     }
 
@@ -176,6 +204,10 @@ export class GuardView {
 
   private syncTelegraph(gfx: Phaser.GameObjects.Graphics, g: GuardEntity, gx: number, gy: number): void {
     gfx.clear();
+    if (g.patrolAdapted) {
+      gfx.lineStyle(1.4, PALETTE.warningNum, 0.42);
+      gfx.strokeCircle(gx, gy, 20);
+    }
     if (g.turnTelegraphTimer <= 0) return;
 
     const tipX = gx + Math.cos(g.targetFacingRad) * 26;

@@ -84,11 +84,17 @@ export class NoiseSystem {
         radius: ev.radius,
         age: 0,
         maxAge: 0.55,
+        source: ev.source,
       });
 
       const originTx = Math.floor(ev.x);
       const originTy = Math.floor(ev.y);
       const reachable = computeNoiseReachableTiles(world.grid, originTx, originTy, Math.ceil(ev.radius));
+
+      const isDecoy = ev.source === 'tool_decoy';
+      if (isDecoy) {
+        world.guardMemory.decoyLureCount += 1;
+      }
 
       let heardByAny = false;
       for (let i = 0; i < world.guards.length; i++) {
@@ -100,12 +106,14 @@ export class NoiseSystem {
           if (g.state === 'Patrol' || g.state === 'Return' || g.state === 'Search') {
             g.state = 'Suspicious';
             g.stateTimer = 0;
+            g.investigateKind = isDecoy ? 'decoy' : 'noise';
             g.investigateX = ev.x;
             g.investigateY = ev.y;
             g.targetFacingRad = Math.atan2(ev.y - g.y, ev.x - g.x);
             g.detectionMeter = Math.max(g.detectionMeter, 35);
             bus.emit('guard.state', { guardId: g.id, state: g.state, x: g.x, y: g.y });
           } else if (g.state === 'Suspicious' || g.state === 'Investigate') {
+            g.investigateKind = isDecoy ? 'decoy' : 'noise';
             g.investigateX = ev.x;
             g.investigateY = ev.y;
             g.currentPath = [];

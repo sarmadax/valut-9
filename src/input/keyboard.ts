@@ -1,4 +1,4 @@
-import type { InputGait, InputIntent } from './InputIntent';
+import type { InputGait, InputIntent, ToolSlot } from './InputIntent';
 
 export class KeyboardInputAdapter {
   private readonly heldCodes = new Set<string>();
@@ -6,7 +6,8 @@ export class KeyboardInputAdapter {
   private interactQueued = false;
   private pauseQueued = false;
   private mapToggleQueued = false;
-  private toolQueued: 1 | 2 | 3 | null = null;
+  private equippedSlot: ToolSlot = 1;
+  private toolQueued: ToolSlot | null = null;
   private attached = false;
 
   public attach(): void {
@@ -36,6 +37,14 @@ export class KeyboardInputAdapter {
     this.toolQueued = null;
   }
 
+  public setEquippedSlot(slot: ToolSlot): void {
+    this.equippedSlot = slot;
+  }
+
+  public getEquippedSlot(): ToolSlot {
+    return this.equippedSlot;
+  }
+
   public sampleIntent(): InputIntent {
     let mx = 0;
     let my = 0;
@@ -60,6 +69,7 @@ export class KeyboardInputAdapter {
       sneakTogglePressed: false,
       interactPressed: this.interactQueued,
       selectedTool: this.toolQueued,
+      equippedSlot: this.equippedSlot,
       toolAimTile: null,
       pausePressed: this.pauseQueued,
       mapTogglePressed: this.mapToggleQueued,
@@ -78,7 +88,8 @@ export class KeyboardInputAdapter {
       e.code === 'ArrowDown' ||
       e.code === 'ArrowLeft' ||
       e.code === 'ArrowRight' ||
-      e.code === 'Space'
+      e.code === 'Space' ||
+      e.code === 'Tab'
     ) {
       e.preventDefault();
     }
@@ -90,14 +101,22 @@ export class KeyboardInputAdapter {
         this.interactQueued = true;
       } else if (e.code === 'Escape') {
         this.pauseQueued = true;
-      } else if (e.code === 'KeyM') {
+      } else if (e.code === 'KeyM' || e.code === 'Tab') {
         this.mapToggleQueued = true;
+      } else if (e.code === 'KeyQ') {
+        this.toolQueued = this.equippedSlot;
       } else if (e.code === 'Digit1') {
-        this.toolQueued = 1;
+        this.equippedSlot = 1;
       } else if (e.code === 'Digit2') {
-        this.toolQueued = 2;
+        this.equippedSlot = 2;
       } else if (e.code === 'Digit3') {
-        this.toolQueued = 3;
+        this.equippedSlot = 3;
+      } else if (e.code === 'Digit4') {
+        this.equippedSlot = 4;
+      } else if (e.code === 'Digit5') {
+        this.equippedSlot = 5;
+      } else if (e.code === 'Digit6') {
+        this.equippedSlot = 6;
       }
     }
 

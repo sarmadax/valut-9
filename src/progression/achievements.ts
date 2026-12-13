@@ -50,6 +50,23 @@ export function evaluateAchievements(
     if (id === 'mastermind') {
       return countTotalStars(next) >= 30;
     }
+    if (id === 'harbor_breach') {
+      return Boolean(next.levels['11']?.completed);
+    }
+    if (id === 'harbor_master') {
+      return Boolean(next.levels['16']?.completed);
+    }
+    if (id === 'challenge_specialist') {
+      return Object.keys(next.achievements).some(
+        (key) => key.startsWith('challenge_') && key !== 'challenge_specialist' && next.achievements[key],
+      );
+    }
+    if (id === 'grand_collector') {
+      for (let i = 1; i <= 16; i++) {
+        if (!next.levels[String(i)]?.lootCollectedAll) return false;
+      }
+      return true;
+    }
     return false;
   };
 

@@ -1,4 +1,5 @@
 export type LanguageCode = 'ar' | 'en';
+export type DifficultyMode = 'easy' | 'normal' | 'hard';
 
 export interface LevelProgressRecord {
   completed: boolean;
@@ -13,6 +14,7 @@ export interface LevelProgressRecord {
 
 export interface SettingsState {
   language: LanguageCode;
+  difficulty: DifficultyMode;
   musicVolume: number; // 0..1
   sfxVolume: number; // 0..1
   touchButtonScale: number; // 0.85..1.3
@@ -63,6 +65,7 @@ export function createDefaultSaveData(): SaveDataV1 {
     dailyCompletedDates: [],
     settings: {
       language: 'ar',
+      difficulty: 'normal',
       musicVolume: 0.65,
       sfxVolume: 0.8,
       touchButtonScale: 1,

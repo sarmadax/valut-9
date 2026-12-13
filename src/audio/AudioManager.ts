@@ -58,8 +58,10 @@ export class AudioManager {
             this.playTone(ev.source === 'player_run' ? 140 : 110, 0.05, 'triangle', 0.14);
           }
         } else if (ev.source === 'tool_decoy') {
-          this.playTone(920, 0.12, 'sine', 0.28);
-          this.playTone(1380, 0.08, 'sine', 0.18, 0.05);
+          // Metallic acoustic coin clink with realistic rapid bounces
+          this.playTone(1580, 0.08, 'sine', 0.28);
+          this.playTone(2120, 0.06, 'triangle', 0.2, 0.045);
+          this.playTone(1440, 0.09, 'sine', 0.16, 0.11);
         }
       }),
       bus.on('player.closet', () => {
@@ -98,10 +100,15 @@ export class AudioManager {
       }),
       bus.on('tool.used', (ev) => {
         if (ev.tool === 'emp') {
-          this.playTone(300, 0.22, 'sawtooth', 0.28);
+          // Low electromagnetic thump + high-voltage plasma discharge chirp
+          this.playTone(115, 0.26, 'triangle', 0.34);
+          this.playTone(860, 0.12, 'sawtooth', 0.22, 0.02);
+          this.playTone(310, 0.22, 'sawtooth', 0.2, 0.08);
         } else if (ev.tool === 'scanner') {
-          this.playTone(620, 0.14, 'sine', 0.22);
-          this.playTone(930, 0.14, 'sine', 0.2, 0.09);
+          // Dual-stage tactical sonar sweep ping
+          this.playTone(640, 0.16, 'sine', 0.24);
+          this.playTone(960, 0.18, 'sine', 0.2, 0.09);
+          this.playTone(1280, 0.14, 'sine', 0.1, 0.22);
         }
       }),
       bus.on('alarm.changed', (ev) => {

@@ -27,8 +27,10 @@ export class PlayerSystem {
     const dirX = len > 1 ? intent.moveX / len : intent.moveX;
     const dirY = len > 1 ? intent.moveY / len : intent.moveY;
 
-    const gaitSpec = PLAYER_CONFIG.gaits[intent.gait];
-    player.gait = intent.gait;
+    const effectiveGait =
+      world.modifiers.noRunning && intent.gait === 'run' ? 'walk' : intent.gait;
+    const gaitSpec = PLAYER_CONFIG.gaits[effectiveGait];
+    player.gait = effectiveGait;
     player.vx = dirX * gaitSpec.speed;
     player.vy = dirY * gaitSpec.speed;
     player.facingRad = Math.atan2(dirY, dirX);
@@ -38,7 +40,7 @@ export class PlayerSystem {
 
     if (gaitSpec.noiseRadius > 0) {
       const interval =
-        intent.gait === 'run'
+        effectiveGait === 'run'
           ? PLAYER_CONFIG.stepSoundIntervalRun
           : PLAYER_CONFIG.stepSoundIntervalWalk;
       player.stepNoiseAccum += dt;
@@ -49,7 +51,7 @@ export class PlayerSystem {
           x: player.x,
           y: player.y,
           radius: effectiveRadius,
-          source: `player_${intent.gait}`,
+          source: `player_${effectiveGait}`,
         });
       }
     } else {

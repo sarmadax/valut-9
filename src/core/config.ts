@@ -111,6 +111,43 @@ export const ECONOMY_CONFIG = {
   chapterGateStars: 18,
 } as const;
 
+export const DIFFICULTY_CONFIG = {
+  easy: {
+    detectionRateMultiplier: 0.72,
+    guardSpeedMultiplier: 0.88,
+    visionRangeMultiplier: 0.88,
+    cameraSpeedMultiplier: 0.85,
+    rewardMultiplier: 0.9,
+  },
+  normal: {
+    detectionRateMultiplier: 1.0,
+    guardSpeedMultiplier: 1.0,
+    visionRangeMultiplier: 1.0,
+    cameraSpeedMultiplier: 1.0,
+    rewardMultiplier: 1.0,
+  },
+  hard: {
+    detectionRateMultiplier: 1.32,
+    guardSpeedMultiplier: 1.12,
+    visionRangeMultiplier: 1.12,
+    cameraSpeedMultiplier: 1.18,
+    rewardMultiplier: 1.25,
+  },
+} as const;
+
+export function getStageDifficultyScale(levelDifficulty: number): {
+  fillRateMultiplier: number;
+  turnSpeedMultiplier: number;
+  patrolPauseMultiplier: number;
+} {
+  const tier = Math.max(0, Math.min(4, levelDifficulty - 2));
+  return {
+    fillRateMultiplier: 1 + tier * 0.06,
+    turnSpeedMultiplier: 1 + tier * 0.05,
+    patrolPauseMultiplier: Math.max(0.8, 1 - tier * 0.05),
+  };
+}
+
 export const PUZZLE_CONFIG = {
   extendedTimeoutMultiplier: 1.6,
   flowBaseSeconds: 30,

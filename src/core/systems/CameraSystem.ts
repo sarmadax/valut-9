@@ -1,3 +1,4 @@
+import { DIFFICULTY_CONFIG } from '../config';
 import type { CoreEventMap, EventBus } from '../events';
 import type { World } from '../world/World';
 
@@ -39,6 +40,9 @@ export class CameraSystem {
       }
     }
 
+    const diffCamMult = DIFFICULTY_CONFIG[world.modifiers.difficulty ?? 'normal'].cameraSpeedMultiplier;
+    const timeMult = diffCamMult * (world.modifiers.fastGuards ? 1.25 : 1);
+
     for (let i = 0; i < world.cameras.length; i++) {
       const cam = world.cameras[i];
       if (cam.permanentlyDisabled) continue;
@@ -50,7 +54,7 @@ export class CameraSystem {
         cam.baseFaceRad,
         cam.sweepRad,
         cam.period,
-        world.simTime,
+        world.simTime * timeMult,
       );
     }
   }

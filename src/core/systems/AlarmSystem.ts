@@ -89,6 +89,25 @@ export class AlarmSystem {
   ): void {
     const alarm = world.alarm;
 
+    if (world.modifiers.ghostOnly && requestedLevel >= 2) {
+      alarm.level = requestedLevel;
+      if (requestedLevel > alarm.highestLevelReached) {
+        alarm.highestLevelReached = requestedLevel;
+      }
+      world.mission.outcome = 'caught';
+      world.mission.outcomeReason = 'ghost_protocol';
+      world.mission.failAtX = world.player.x;
+      world.mission.failAtY = world.player.y;
+      bus.emit('alarm.changed', { level: alarm.level, lockdownRemaining: 0 });
+      bus.emit('mission.ended', {
+        outcome: 'caught',
+        reason: 'ghost_protocol',
+        atX: world.player.x,
+        atY: world.player.y,
+      });
+      return;
+    }
+
     // Second Level-3 alarm in L09+ triggers Level 4 Lockdown
     if (
       requestedLevel >= 3 &&
@@ -166,6 +185,7 @@ export class AlarmSystem {
         detectionMeter: 0,
         decayDelayTimer: 0,
         patrolPath: [{ x: world.mission.exitX, y: world.mission.exitY }],
+        basePatrolPath: [{ x: world.mission.exitX, y: world.mission.exitY }],
         patrolIndex: 0,
         patrolPauseTimer: 0,
         currentPath: [],
@@ -173,6 +193,7 @@ export class AlarmSystem {
         stateTimer: 0,
         investigateX: world.player.x,
         investigateY: world.player.y,
+        investigateKind: 'flank',
         lastSeenPlayerX: world.player.x,
         lastSeenPlayerY: world.player.y,
         chaseSightLostTimer: 0,
@@ -184,6 +205,9 @@ export class AlarmSystem {
         visionFovRad: degToRad(GUARD_CONFIG.visionFovDeg),
         fillRate: GUARD_CONFIG.fillRate,
         isReinforcement: true,
+        patrolAdapted: true,
+        decoySkepticism: 1,
+        checkedHotspotCount: 0,
       });
     }
 

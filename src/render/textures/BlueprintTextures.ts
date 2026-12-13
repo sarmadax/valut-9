@@ -923,6 +923,68 @@ function drawTexture(key: string, width: number, height: number): HTMLCanvasElem
 
     ctx.fillStyle = '#FF4D5E';
     ctx.fillRect(32, 37, 7, 5);
+  } else if (key === 'tool_decoy_coin') {
+    // 48x48 machined brass & teal acoustic resonator decoy puck
+    ctx.fillStyle = 'rgba(2, 5, 12, 0.55)';
+    ctx.beginPath();
+    ctx.arc(cx + 1.5, cy + 2.5, 16, 0, Math.PI * 2);
+    ctx.fill();
+
+    const coinGrad = ctx.createRadialGradient(cx - 4, cy - 4, 2, cx, cy, 16);
+    coinGrad.addColorStop(0, '#FFF0B3');
+    coinGrad.addColorStop(0.5, '#E5A92E');
+    coinGrad.addColorStop(1, '#7A510E');
+    ctx.beginPath();
+    ctx.arc(cx, cy, 15, 0, Math.PI * 2);
+    ctx.fillStyle = coinGrad;
+    ctx.fill();
+    ctx.strokeStyle = '#090D16';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Inner acoustic speaker grille ring
+    ctx.beginPath();
+    ctx.arc(cx, cy, 9.5, 0, Math.PI * 2);
+    ctx.strokeStyle = '#3B2806';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    ctx.fillStyle = '#35E0C2';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (key === 'tool_emp_pod') {
+    // 48x48 cyan plasma EMP capacitor cylinder
+    ctx.fillStyle = 'rgba(2, 5, 12, 0.55)';
+    drawRoundedRect(ctx, 11, 16, 28, 18, 6);
+    ctx.fill();
+
+    const podGrad = ctx.createLinearGradient(10, 14, 38, 34);
+    podGrad.addColorStop(0, '#4A638D');
+    podGrad.addColorStop(0.5, '#1D2C45');
+    podGrad.addColorStop(1, '#0E1626');
+    drawRoundedRect(ctx, 10, 14, 28, 18, 5);
+    ctx.fillStyle = podGrad;
+    ctx.fill();
+    ctx.strokeStyle = '#070B14';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Glowing plasma core window
+    drawRoundedRect(ctx, 16, 18, 16, 10, 3);
+    ctx.fillStyle = '#35E0C2';
+    ctx.fill();
+    ctx.fillStyle = '#E8FFFF';
+    ctx.fillRect(19, 20, 10, 2.5);
+  } else if (key === 'tool_scanner_wave') {
+    // 64x64 soft radar pulse ring
+    const ringGrad = ctx.createRadialGradient(cx, cy, 16, cx, cy, 31);
+    ringGrad.addColorStop(0, 'rgba(53, 224, 194, 0)');
+    ringGrad.addColorStop(0.7, 'rgba(53, 224, 194, 0.22)');
+    ringGrad.addColorStop(0.92, 'rgba(53, 224, 194, 0.65)');
+    ringGrad.addColorStop(1, 'rgba(53, 224, 194, 0)');
+    ctx.fillStyle = ringGrad;
+    ctx.fillRect(0, 0, width, height);
   }
 
   return canvas;

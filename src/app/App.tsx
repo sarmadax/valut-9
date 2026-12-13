@@ -7,9 +7,10 @@ import { TouchInputAdapter } from '../input/touch';
 import { getDictionary } from '../i18n';
 import { getLevelById, LEVELS } from '../levels';
 import { evaluateAchievements } from '../progression/achievements';
+import { isChallengeCompleted } from '../progression/challenges';
 import { buildDailyChallenge, formatLocalDateKey } from '../progression/daily';
 import { buildModifiersFromSave, purchaseUpgrade } from '../progression/upgrades';
-import { applyMissionResultToSave } from '../progression/wallet';
+import { addCash, applyMissionResultToSave } from '../progression/wallet';
 import { getContinueLevelId } from '../progression/unlocks';
 import type { HudSnapshot } from '../render/HudSnapshot';
 import type { PlayScene } from '../render/scenes/PlayScene';
@@ -23,6 +24,7 @@ import { WiringPuzzleModal } from '../ui/puzzles/WiringPuzzle';
 import { HUD } from '../ui/hud/HUD';
 import { TouchControls } from '../ui/hud/TouchControls';
 import { Briefing } from '../ui/screens/Briefing';
+import { ChallengesScreen } from '../ui/screens/Challenges';
 import { LevelSelect } from '../ui/screens/LevelSelect';
 import { MainMenu } from '../ui/screens/MainMenu';
 import { MissionCompleteScreen } from '../ui/screens/MissionComplete';
@@ -93,10 +95,14 @@ export function App() {
   );
   const continueLevelId = getContinueLevelId(save, LEVELS.length);
   const currentLevel = getLevelById(machine.selectedLevelId) ?? LEVELS[0];
-  const modifiers = useMemo(
-    () => (machine.dailyChallenge ? machine.dailyChallenge.modifiers : buildModifiersFromSave(save)),
-    [machine.dailyChallenge, save],
-  );
+  const modifiers = useMemo(() => {
+    const base = machine.dailyChallenge
+      ? machine.dailyChallenge.modifiers
+      : machine.activeChallenge
+        ? machine.activeChallenge.modifiers
+        : buildModifiersFromSave(save);
+    return { ...base, difficulty: save.settings.difficulty };
+  }, [machine.activeChallenge, machine.dailyChallenge, save]);
 
   // Create fresh GameSimulation per active mission runSeed
   const activeRunKey =
@@ -156,11 +162,14 @@ export function App() {
             : undefined,
           Boolean(machine.dailyChallenge),
         );
+        const baseDecoy = currentLevel.id >= 7 ? 3 + activeSim.world.modifiers.extraDecoys : 0;
+        const baseEmp = currentLevel.id >= 8 ? 1 : 0;
+        const baseScanner = currentLevel.id >= 9 ? 2 : 0;
         const startTools = activeSim.world.modifiers.disableTools
           ? 0
-          : (currentLevel.id >= 7 ? 3 + activeSim.world.modifiers.extraDecoys : 0) +
-            (currentLevel.id >= 8 ? 1 : 0) +
-            (currentLevel.id >= 9 ? 2 : 0);
+          : activeSim.world.modifiers.doubleTools
+            ? Math.max(2, baseDecoy) * 2 + Math.max(1, baseEmp) * 2 + Math.max(1, baseScanner) * 2
+            : baseDecoy + baseEmp + baseScanner;
         const remainTools =
           activeSim.world.inventory.tools.decoy +
           activeSim.world.inventory.tools.emp +
@@ -173,6 +182,20 @@ export function App() {
           reward,
           machine.dailyChallenge?.dateKey,
         );
+
+        let challengeBonus = 0;
+        if (machine.activeChallenge && !isChallengeCompleted(nextSave, machine.activeChallenge.id)) {
+          challengeBonus = machine.activeChallenge.bonusCash;
+          nextSave = addCash(nextSave, challengeBonus);
+          nextSave = {
+            ...nextSave,
+            achievements: {
+              ...nextSave.achievements,
+              [`challenge_${machine.activeChallenge.id}`]: true,
+            },
+          };
+        }
+
         const achRes = evaluateAchievements(nextSave, {
           levelId: currentLevel.id,
           reward,
@@ -186,12 +209,22 @@ export function App() {
           reward,
           elapsedSeconds: snapshot.elapsedSeconds,
           achievements: achRes.newlyUnlocked,
+          challengeBonus,
         });
       } else {
         dispatch({ type: 'MISSION_FAILED' });
       }
     },
-    [activeSim, currentLevel.id, machine.dailyChallenge, machine.runSeed, machine.screen, persistSave, save],
+    [
+      activeSim,
+      currentLevel.id,
+      machine.activeChallenge,
+      machine.dailyChallenge,
+      machine.runSeed,
+      machine.screen,
+      persistSave,
+      save,
+    ],
   );
 
   const handlePauseToggle = useCallback(() => {
@@ -233,6 +266,10 @@ export function App() {
           daily={dailySpec}
           continueLevelId={continueLevelId}
           maxStars={LEVELS.length * 3}
+          difficulty={save.settings.difficulty}
+          onChangeDifficulty={(difficulty) =>
+            handleUpdateSettings({ ...save.settings, difficulty })
+          }
           onContinue={() => {
             audio.playUiConfirm();
             dispatch({ type: 'OPEN_BRIEFING', levelId: continueLevelId, seed: nextSeed() });
@@ -249,6 +286,10 @@ export function App() {
               seed: dailySpec.seed,
               daily: dailySpec,
             });
+          }}
+          onChallenges={() => {
+            audio.playUiConfirm();
+            dispatch({ type: 'OPEN_CHALLENGES' });
           }}
           onUpgrades={() => {
             audio.playUiConfirm();
@@ -278,13 +319,45 @@ export function App() {
         />
       )}
 
+      {machine.screen === 'Challenges' && (
+        <ChallengesScreen
+          levels={LEVELS}
+          save={save}
+          language={save.settings.language}
+          dict={dict}
+          onSelectChallenge={(challenge) => {
+            audio.playUiConfirm();
+            dispatch({
+              type: 'OPEN_BRIEFING',
+              levelId: challenge.levelId,
+              seed: nextSeed(),
+              challenge,
+            });
+          }}
+          onBack={() => {
+            audio.playUiCancel();
+            dispatch({ type: 'QUIT_TO_MENU' });
+          }}
+        />
+      )}
+
       {machine.screen === 'Briefing' && (
         <Briefing
           level={currentLevel}
           seed={machine.runSeed}
           modifiers={modifiers}
-          allowRecon={machine.dailyChallenge ? machine.dailyChallenge.allowRecon : true}
+          allowRecon={
+            machine.dailyChallenge
+              ? machine.dailyChallenge.allowRecon
+              : machine.activeChallenge
+                ? machine.activeChallenge.allowRecon
+                : true
+          }
           language={save.settings.language}
+          difficulty={save.settings.difficulty}
+          onChangeDifficulty={(difficulty) =>
+            handleUpdateSettings({ ...save.settings, difficulty })
+          }
           dict={dict}
           onStart={() => {
             audio.playUiConfirm();
@@ -292,7 +365,7 @@ export function App() {
           }}
           onBack={() => {
             audio.playUiCancel();
-            dispatch({ type: 'OPEN_LEVEL_SELECT' });
+            dispatch({ type: machine.activeChallenge ? 'OPEN_CHALLENGES' : 'OPEN_LEVEL_SELECT' });
           }}
         />
       )}
@@ -319,8 +392,12 @@ export function App() {
                 hud={hud}
                 dict={dict}
                 mapExpanded={mapExpanded}
+                toolsDisabled={modifiers.disableTools}
                 onPause={() => dispatch({ type: 'PAUSE_GAME' })}
                 onToggleMap={() => setMapExpanded((v) => !v)}
+                onToolUse={(tool) => playSceneRef.current?.triggerToolFromUi(tool)}
+                onToolHover={(tool) => playSceneRef.current?.setHoveredTool(tool)}
+                onCancelDecoyAim={() => playSceneRef.current?.cancelDecoyAim()}
               />
               {!hud.activePuzzle && (
                 <TouchControls
@@ -422,7 +499,7 @@ export function App() {
               onSettings={() => dispatch({ type: 'OPEN_SETTINGS', from: 'Pause' })}
               onQuit={() => {
                 audio.playUiCancel();
-                dispatch({ type: 'QUIT_TO_LEVELS' });
+                dispatch({ type: machine.activeChallenge ? 'OPEN_CHALLENGES' : 'QUIT_TO_LEVELS' });
               }}
             />
           )}
@@ -458,7 +535,7 @@ export function App() {
               }}
               onQuitToLevels={() => {
                 audio.playUiCancel();
-                dispatch({ type: 'QUIT_TO_LEVELS' });
+                dispatch({ type: machine.activeChallenge ? 'OPEN_CHALLENGES' : 'QUIT_TO_LEVELS' });
               }}
             />
           )}
@@ -498,13 +575,20 @@ export function App() {
           reward={machine.lastReward}
           achievements={machine.lastAchievements}
           isDaily={Boolean(machine.dailyChallenge)}
-          hasNextLevel={Boolean(getLevelById(currentLevel.id + 1)) && !machine.dailyChallenge}
+          challengeBonus={machine.lastChallengeBonus}
+          hasNextLevel={
+            Boolean(getLevelById(currentLevel.id + 1)) &&
+            !machine.dailyChallenge &&
+            !machine.activeChallenge
+          }
           dict={dict}
           onNextMission={() =>
             dispatch({ type: 'OPEN_BRIEFING', levelId: currentLevel.id + 1, seed: nextSeed() })
           }
           onOpenUpgrades={() => dispatch({ type: 'OPEN_UPGRADES' })}
-          onBackToLevels={() => dispatch({ type: 'QUIT_TO_LEVELS' })}
+          onBackToLevels={() =>
+            dispatch({ type: machine.activeChallenge ? 'OPEN_CHALLENGES' : 'QUIT_TO_LEVELS' })
+          }
         />
       )}
 

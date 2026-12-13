@@ -7,6 +7,7 @@ interface RewardsProps {
   reward: RewardBreakdown;
   achievements: AchievementSpec[];
   isDaily: boolean;
+  challengeBonus?: number;
   hasNextLevel: boolean;
   dict: I18nDict;
   onNextMission: () => void;
@@ -18,6 +19,7 @@ export function RewardsScreen({
   reward,
   achievements,
   isDaily,
+  challengeBonus = 0,
   hasNextLevel,
   dict,
   onNextMission,
@@ -33,7 +35,9 @@ export function RewardsScreen({
     if (reward.lootBonus > 0) lines.push({ label: dict.rewards.lootBonus, amount: reward.lootBonus });
     if (reward.ghostBonus > 0) lines.push({ label: dict.rewards.ghostBonus, amount: reward.ghostBonus });
     if (reward.speedBonus > 0) lines.push({ label: dict.rewards.speedBonus, amount: reward.speedBonus });
+    if (challengeBonus > 0) lines.push({ label: dict.rewards.challengeBonus, amount: challengeBonus });
   }
+  const totalEarned = reward.totalCash + challengeBonus;
 
   return (
     <div className="min-h-screen w-full bg-[#0B1220] text-[#E8EEF7] flex items-center justify-center p-4">
@@ -57,7 +61,7 @@ export function RewardsScreen({
           <div className="flex items-center justify-between px-3 py-3 rounded-lg bg-[#112236] border border-[#35E0C2]">
             <span className="font-bold">{dict.rewards.totalEarned}</span>
             <span className="font-num text-xl font-bold text-[#35E0C2]">
-              +{reward.totalCash.toLocaleString()}
+              +{totalEarned.toLocaleString()}
             </span>
           </div>
         </div>

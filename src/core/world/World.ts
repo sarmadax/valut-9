@@ -1,20 +1,38 @@
 import {
   ALARM_CONFIG,
+  DIFFICULTY_CONFIG,
   GUARD_CONFIG,
   PLAYER_CONFIG,
   SECURITY_CONFIG,
   TOOLS_CONFIG,
+  getStageDifficultyScale,
 } from '../config';
 import type { AlarmLevel } from '../events';
 import { parseCellRange } from '../level/schema';
 import type { LevelData, TerminalEffectSpec, VaultStageType } from '../level/types';
 import { degToRad } from '../math/los';
 import { SeededRng } from '../rng';
+import type { DifficultyMode } from '../../save/schema';
 import { Grid, type DoorState, type TileKind } from './Grid';
 
 export type PlayerGait = 'idle' | 'sneak' | 'walk' | 'run';
 export type GuardStateName = 'Patrol' | 'Suspicious' | 'Investigate' | 'Chase' | 'Search' | 'Return';
 export type MissionOutcome = 'active' | 'victory' | 'caught' | 'lockdown';
+export type InvestigateKind = 'none' | 'sight' | 'noise' | 'decoy' | 'door' | 'flank';
+
+export interface SmartGuardIncident {
+  x: number;
+  y: number;
+  kind: 'hotspot' | 'reverse' | 'door' | 'flank' | 'skeptic';
+  simTime: number;
+}
+
+export interface SmartGuardMemory {
+  incidents: SmartGuardIncident[];
+  playerOpenedDoorIds: string[];
+  decoyLureCount: number;
+  adaptedGuardIds: string[];
+}
 
 export interface ModifierSet {
   noiseMultiplier: number; // e.g. 0.8 or 0.65 from Silent Boots
@@ -26,6 +44,11 @@ export interface ModifierSet {
   disableTools: boolean;
   mirrorMap: boolean;
   mandatoryAllLoot: boolean;
+  difficulty?: DifficultyMode;
+  ghostOnly?: boolean;
+  noRunning?: boolean;
+  fastGuards?: boolean;
+  doubleTools?: boolean;
 }
 
 export const DEFAULT_MODIFIERS: ModifierSet = {
@@ -38,6 +61,11 @@ export const DEFAULT_MODIFIERS: ModifierSet = {
   disableTools: false,
   mirrorMap: false,
   mandatoryAllLoot: false,
+  difficulty: 'normal',
+  ghostOnly: false,
+  noRunning: false,
+  fastGuards: false,
+  doubleTools: false,
 };
 
 export interface PlayerState {
@@ -101,6 +129,7 @@ export interface GuardEntity {
   detectionMeter: number;
   decayDelayTimer: number;
   patrolPath: Array<{ x: number; y: number }>;
+  basePatrolPath: Array<{ x: number; y: number }>;
   patrolIndex: number;
   patrolPauseTimer: number;
   currentPath: Array<{ x: number; y: number }>;
@@ -108,6 +137,7 @@ export interface GuardEntity {
   stateTimer: number;
   investigateX: number;
   investigateY: number;
+  investigateKind: InvestigateKind;
   lastSeenPlayerX: number;
   lastSeenPlayerY: number;
   chaseSightLostTimer: number;
@@ -119,6 +149,9 @@ export interface GuardEntity {
   visionFovRad: number;
   fillRate: number;
   isReinforcement: boolean;
+  patrolAdapted: boolean;
+  decoySkepticism: number;
+  checkedHotspotCount: number;
 }
 
 export interface CameraEntity {
@@ -197,6 +230,7 @@ export interface NoiseRipple {
   radius: number;
   age: number;
   maxAge: number;
+  source?: string;
 }
 
 export interface CheckpointSnapshot {
@@ -246,6 +280,7 @@ export class World {
   public readonly inventory: InventoryState;
   public readonly alarm: AlarmState;
   public readonly mission: MissionState;
+  public readonly guardMemory: SmartGuardMemory;
   public simTime = 0;
 
   constructor(level: LevelData, seed: number, modifiers: ModifierSet = DEFAULT_MODIFIERS) {
@@ -253,6 +288,12 @@ export class World {
     this.seed = seed;
     this.rng = new SeededRng(seed);
     this.modifiers = modifiers;
+    this.guardMemory = {
+      incidents: [],
+      playerOpenedDoorIds: [],
+      decoyLureCount: 0,
+      adaptedGuardIds: [],
+    };
 
     const rawTiles = modifiers.mirrorMap
       ? level.tiles.map((row) => row.split('').reverse().join(''))
@@ -389,11 +430,16 @@ export class World {
     };
 
     // Guards
+    const diffPreset = DIFFICULTY_CONFIG[modifiers.difficulty ?? 'normal'];
+    const stageScale = getStageDifficultyScale(level.difficulty);
+
     for (const [id, spec] of Object.entries(level.guards)) {
       const spawn = guardSpawns.get(id) ?? { x: 2.5, y: 2.5 };
       const isChief = Boolean(spec.isChief) || (level.id === 10 && id === '4');
       const faceRad = degToRad(mirrorAngle(spec.face));
       const path = spec.path.map(([px, py]) => ({ x: mirrorX(px) + 0.5, y: py + 0.5 }));
+      const baseVision = isChief ? GUARD_CONFIG.chiefVisionRange : GUARD_CONFIG.visionRange;
+      const baseFill = isChief ? GUARD_CONFIG.chiefFillRate : GUARD_CONFIG.fillRate;
 
       this.guards.push({
         id,
@@ -408,6 +454,7 @@ export class World {
         detectionMeter: 0,
         decayDelayTimer: 0,
         patrolPath: path,
+        basePatrolPath: path.map((pt) => ({ ...pt })),
         patrolIndex: 0,
         patrolPauseTimer: path.length > 1 ? GUARD_CONFIG.patrolPauseSeconds * 0.5 : 0,
         currentPath: [],
@@ -415,6 +462,7 @@ export class World {
         stateTimer: 0,
         investigateX: spawn.x,
         investigateY: spawn.y,
+        investigateKind: 'none',
         lastSeenPlayerX: spawn.x,
         lastSeenPlayerY: spawn.y,
         chaseSightLostTimer: 0,
@@ -422,10 +470,13 @@ export class World {
         radioReported: false,
         searchPoints: [],
         searchIndex: 0,
-        visionRange: isChief ? GUARD_CONFIG.chiefVisionRange : GUARD_CONFIG.visionRange,
+        visionRange: baseVision * diffPreset.visionRangeMultiplier,
         visionFovRad: degToRad(GUARD_CONFIG.visionFovDeg),
-        fillRate: isChief ? GUARD_CONFIG.chiefFillRate : GUARD_CONFIG.fillRate,
+        fillRate: baseFill * diffPreset.detectionRateMultiplier * stageScale.fillRateMultiplier,
         isReinforcement: false,
+        patrolAdapted: false,
+        decoySkepticism: 0,
+        checkedHotspotCount: 0,
       });
     }
 
@@ -448,9 +499,9 @@ export class World {
         decayDelayTimer: 0,
         disabledTimer: 0,
         permanentlyDisabled: false,
-        range: SECURITY_CONFIG.cameraRange,
+        range: SECURITY_CONFIG.cameraRange * diffPreset.visionRangeMultiplier,
         fovRad: degToRad(SECURITY_CONFIG.cameraFovDeg),
-        fillRate: SECURITY_CONFIG.cameraFillRate,
+        fillRate: SECURITY_CONFIG.cameraFillRate * diffPreset.detectionRateMultiplier * stageScale.fillRateMultiplier,
       });
     }
 
@@ -511,15 +562,21 @@ export class World {
     };
 
     const codeDigits = Array.from({ length: 4 }, () => String(this.rng.nextInt(1, 9))).join('');
-    const decoyCount = modifiers.disableTools
+    let decoyCount = modifiers.disableTools
       ? 0
       : (level.id >= 7 ? TOOLS_CONFIG.decoyStartCountL07 + modifiers.extraDecoys : 0);
-    const empCount = modifiers.disableTools
+    let empCount = modifiers.disableTools
       ? 0
       : (level.id >= 8 ? TOOLS_CONFIG.empStartCountL08 : 0);
-    const scannerCount = modifiers.disableTools
+    let scannerCount = modifiers.disableTools
       ? 0
       : (level.id >= 9 ? TOOLS_CONFIG.scannerStartCountL09 : 0);
+
+    if (modifiers.doubleTools && !modifiers.disableTools) {
+      decoyCount = Math.max(2, decoyCount) * 2;
+      empCount = Math.max(1, empCount) * 2;
+      scannerCount = Math.max(1, scannerCount) * 2;
+    }
 
     this.inventory = {
       redKey: false,
@@ -555,6 +612,12 @@ export class World {
         { x: mirrorX(14) + 0.5, y: 7.5, triggered: false },
         { x: mirrorX(14) + 0.5, y: 13.5, triggered: false },
       );
+    } else if (level.id === 14) {
+      checkpoints.push({ x: mirrorX(15) + 0.5, y: 9.5, triggered: false });
+    } else if (level.id === 15) {
+      checkpoints.push({ x: mirrorX(14) + 0.5, y: 9.5, triggered: false });
+    } else if (level.id === 16) {
+      checkpoints.push({ x: mirrorX(12) + 0.5, y: 9.5, triggered: false });
     }
 
     this.mission = {

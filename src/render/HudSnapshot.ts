@@ -2,6 +2,8 @@ import type { AlarmLevel } from '../core/events';
 import type { NearestInteractable } from '../core/systems/InteractionSystem';
 import type { DoorState, TileKind } from '../core/world/Grid';
 import type { GuardStateName, MissionOutcome, PlayerGait } from '../core/world/World';
+import type { ToolSlot } from '../input/InputIntent';
+import type { DifficultyMode } from '../save/schema';
 
 export interface ActivePuzzleDescriptor {
   kind: 'keypad' | 'flow' | 'ring' | 'sequence' | 'wiring';
@@ -32,6 +34,7 @@ export interface MinimapSnapshot {
 
 export interface HudSnapshot {
   levelId: number;
+  difficulty: DifficultyMode;
   elapsedSeconds: number;
   parSeconds: number;
   paused: boolean;
@@ -39,6 +42,7 @@ export interface HudSnapshot {
   highestAlarmReached: AlarmLevel;
   lockdownRemaining: number;
   maxDetectionMeter: number;
+  adaptedGuardCount: number;
   redKey: boolean;
   blueKey: boolean;
   noteRead: boolean;
@@ -51,6 +55,7 @@ export interface HudSnapshot {
     emp: number;
     scanner: number;
   };
+  equippedToolSlot: ToolSlot;
   decoyAimArmed: boolean;
   scannerTimer: number;
   vaultOpened: boolean;

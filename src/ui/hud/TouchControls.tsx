@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react';
-import { EyeOff, Hand, Radio, Volume2, Zap } from 'lucide-react';
+import { EyeOff, Hand } from 'lucide-react';
 import type { TouchInputAdapter } from '../../input/touch';
 import type { I18nDict } from '../../i18n';
 import type { HudSnapshot } from '../../render/HudSnapshot';
+import { ToolArt } from '../components/ToolArt';
 
 interface TouchControlsProps {
   touch: TouchInputAdapter;
@@ -107,45 +108,57 @@ export function TouchControls({
   const actionsBlock = (
     <div className="flex flex-col items-end gap-2 pointer-events-auto select-none" style={{ touchAction: 'none' }}>
       {!toolsDisabled && (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 md:hidden">
           {hud.levelId >= 7 && (
             <button
               type="button"
               onClick={onDecoy}
-              disabled={hud.tools.decoy <= 0}
+              disabled={hud.tools.decoy <= 0 || hud.hiding}
               style={{ minWidth: btnMinSize, minHeight: btnMinSize }}
-              className={`px-2.5 rounded-lg border flex flex-col items-center justify-center text-xs font-medium transition-colors ${
+              className={`px-2.5 py-1 rounded-lg border flex flex-col items-center justify-center text-xs font-medium transition-colors ${
                 hud.decoyAimArmed
                   ? 'bg-[#FFB020] text-[#0B1220] border-[#FFB020]'
                   : 'bg-[#151F32]/90 text-[#E8EEF7] border-[#3B5278] disabled:opacity-35'
               }`}
             >
-              <Volume2 className="w-4 h-4" />
-              <span className="font-num text-[11px]">{hud.tools.decoy}</span>
+              <ToolArt kind="decoy" className="w-6 h-6" />
+              <span className="font-num text-[11px] font-bold">
+                {dict.hud.decoy} {hud.tools.decoy}
+              </span>
             </button>
           )}
           {hud.levelId >= 8 && (
             <button
               type="button"
               onClick={() => touch.triggerTool(2)}
-              disabled={hud.tools.emp <= 0}
+              disabled={hud.tools.emp <= 0 || hud.hiding}
               style={{ minWidth: btnMinSize, minHeight: btnMinSize }}
-              className="px-2.5 rounded-lg border border-[#3B5278] bg-[#151F32]/90 text-[#E8EEF7] disabled:opacity-35 flex flex-col items-center justify-center text-xs"
+              className="px-2.5 py-1 rounded-lg border border-[#3B5278] bg-[#151F32]/90 text-[#E8EEF7] disabled:opacity-35 flex flex-col items-center justify-center text-xs"
             >
-              <Zap className="w-4 h-4 text-[#4DA6FF]" />
-              <span className="font-num text-[11px]">{hud.tools.emp}</span>
+              <ToolArt kind="emp" className="w-6 h-6" />
+              <span className="font-num text-[11px] font-bold">
+                {dict.hud.emp} {hud.tools.emp}
+              </span>
             </button>
           )}
           {hud.levelId >= 9 && (
             <button
               type="button"
               onClick={() => touch.triggerTool(3)}
-              disabled={hud.tools.scanner <= 0}
+              disabled={hud.tools.scanner <= 0 || hud.hiding}
               style={{ minWidth: btnMinSize, minHeight: btnMinSize }}
-              className="px-2.5 rounded-lg border border-[#3B5278] bg-[#151F32]/90 text-[#E8EEF7] disabled:opacity-35 flex flex-col items-center justify-center text-xs"
+              className={`px-2.5 py-1 rounded-lg border flex flex-col items-center justify-center text-xs transition-colors ${
+                hud.scannerTimer > 0
+                  ? 'border-[#35E0C2] bg-[#18313D]/95 text-[#35E0C2]'
+                  : 'border-[#3B5278] bg-[#151F32]/90 text-[#E8EEF7] disabled:opacity-35'
+              }`}
             >
-              <Radio className="w-4 h-4 text-[#35E0C2]" />
-              <span className="font-num text-[11px]">{hud.tools.scanner}</span>
+              <ToolArt kind="scanner" className="w-6 h-6" />
+              <span className="font-num text-[11px] font-bold">
+                {hud.scannerTimer > 0
+                  ? `${Math.ceil(hud.scannerTimer)}${dict.common.secondsShort}`
+                  : `${dict.hud.scanner} ${hud.tools.scanner}`}
+              </span>
             </button>
           )}
         </div>

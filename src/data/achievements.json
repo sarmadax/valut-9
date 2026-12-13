@@ -28,5 +28,25 @@
     "id": "mastermind",
     "cashReward": 0,
     "cosmeticReward": "title_mastermind"
+  },
+  {
+    "id": "harbor_breach",
+    "cashReward": 400,
+    "cosmeticReward": null
+  },
+  {
+    "id": "harbor_master",
+    "cashReward": 1200,
+    "cosmeticReward": "title_admiral"
+  },
+  {
+    "id": "challenge_specialist",
+    "cashReward": 500,
+    "cosmeticReward": null
+  },
+  {
+    "id": "grand_collector",
+    "cashReward": 1500,
+    "cosmeticReward": "suit_eclipse"
   }
 ]

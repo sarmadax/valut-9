@@ -3,7 +3,13 @@ import { DEFAULT_MODIFIERS, type ModifierSet } from '../core/world/World';
 import type { SaveDataV1 } from '../save/schema';
 import { isLevelUnlocked } from './unlocks';
 
-export type DailyModifierKind = 'mirror' | 'no_tools' | 'no_recon' | 'mandatory_loot';
+export type DailyModifierKind =
+  | 'mirror'
+  | 'no_tools'
+  | 'no_recon'
+  | 'mandatory_loot'
+  | 'ghost_protocol'
+  | 'high_alert';
 
 export interface DailyChallengeSpec {
   dateKey: string;
@@ -36,6 +42,8 @@ const DAILY_MODIFIER_KINDS: DailyModifierKind[] = [
   'no_tools',
   'no_recon',
   'mandatory_loot',
+  'ghost_protocol',
+  'high_alert',
 ];
 
 export function buildDailyChallenge(
@@ -57,6 +65,8 @@ export function buildDailyChallenge(
     mirrorMap: modifierKind === 'mirror',
     disableTools: modifierKind === 'no_tools',
     mandatoryAllLoot: modifierKind === 'mandatory_loot',
+    ghostOnly: modifierKind === 'ghost_protocol',
+    fastGuards: modifierKind === 'high_alert',
   };
 
   return {

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { ArrowLeft, Download, RotateCcw, Upload } from 'lucide-react';
 import type { I18nDict } from '../../i18n';
-import type { LanguageCode, SettingsState } from '../../save/schema';
+import type { DifficultyMode, LanguageCode, SettingsState } from '../../save/schema';
 
 interface SettingsProps {
   settings: SettingsState;
@@ -85,7 +85,7 @@ export function SettingsScreen({
                 type="button"
                 data-testid={`lang-${lang}-btn`}
                 onClick={() => onUpdateSettings({ ...settings, language: lang })}
-                className={`min-w-16 min-h-12 px-4 rounded-lg border font-bold text-sm ${
+                className={`min-w-16 min-h-12 px-4 rounded-lg border font-bold text-sm whitespace-nowrap ${
                   settings.language === lang
                     ? 'bg-[#35E0C2] text-[#0B1220] border-[#35E0C2]'
                     : 'bg-[#0B1220] text-[#E8EEF7] border-[#3B5278]'
@@ -95,6 +95,33 @@ export function SettingsScreen({
               </button>
             ))}
           </div>
+        </div>
+
+        {/* Difficulty */}
+        <div className="p-4 rounded-xl bg-[#151F32] border border-[#3B5278] flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="font-semibold text-sm">{dict.difficulty.title}</span>
+            <div className="flex gap-2">
+              {(['easy', 'normal', 'hard'] as DifficultyMode[]).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  data-testid={`settings-diff-${mode}-btn`}
+                  onClick={() => onUpdateSettings({ ...settings, difficulty: mode })}
+                  className={`min-w-20 min-h-12 px-3 rounded-lg border font-bold text-sm whitespace-nowrap ${
+                    settings.difficulty === mode
+                      ? 'bg-[#35E0C2] text-[#0B1220] border-[#35E0C2]'
+                      : 'bg-[#0B1220] text-[#E8EEF7] border-[#3B5278] hover:border-[#35E0C2]'
+                  }`}
+                >
+                  {dict.difficulty[mode]}
+                </button>
+              ))}
+            </div>
+          </div>
+          <p className="text-xs text-[#9DB0CE]">
+            {dict.difficulty[`${settings.difficulty}Desc`]}
+          </p>
         </div>
 
         {/* Sliders */}

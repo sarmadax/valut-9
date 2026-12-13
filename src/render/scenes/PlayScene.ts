@@ -4,12 +4,15 @@ import {
   CAMERA_CONFIG,
   PALETTE,
   TILE_SIZE,
+  TOOLS_CONFIG,
   computeCameraZoom,
 } from '../../core/config';
+import { castRayDDA } from '../../core/math/los';
 import type { GameSimulation } from '../../core/simulation';
 import { findNearestInteractable } from '../../core/systems/InteractionSystem';
 import { DebugOverlay } from '../../debug/DebugOverlay';
 import type { KeyboardInputAdapter } from '../../input/keyboard';
+import type { ToolSlot } from '../../input/InputIntent';
 import { mergeInputIntents, type TouchInputAdapter } from '../../input/touch';
 import type { ActivePuzzleDescriptor, HudSnapshot } from '../HudSnapshot';
 import { FxView } from '../fx/FxView';
@@ -38,13 +41,15 @@ export class PlayScene extends Phaser.Scene {
   private playerView: PlayerView | null = null;
   private fxView: FxView | null = null;
   private debugOverlay: DebugOverlay | null = null;
-  private aimReticle: Phaser.GameObjects.Arc | null = null;
+  private toolPreviewGraphics: Phaser.GameObjects.Graphics | null = null;
 
   private activePuzzleDesc: ActivePuzzleDescriptor | null = null;
   private noticeKey: string | null = null;
   private noticeTimer = 0;
   private hudEmitAccum = 0;
   private decoyAimArmed = false;
+  private equippedToolSlot: ToolSlot = 1;
+  private hoveredTool: 1 | 2 | 3 | null = null;
   private queuedToolAim: { x: number; y: number } | null = null;
   private timeScale = 1;
   private reducedMotion = false;
@@ -73,16 +78,39 @@ export class PlayScene extends Phaser.Scene {
     }
   }
 
+  public setHoveredTool(tool: 1 | 2 | 3 | null): void {
+    this.hoveredTool = tool;
+  }
+
+  public cancelDecoyAim(): void {
+    if (!this.decoyAimArmed) return;
+    this.decoyAimArmed = false;
+    this.emitHudNow();
+  }
+
   public armDecoyAim(): void {
     if (this.sim.world.inventory.tools.decoy <= 0 || this.sim.world.modifiers.disableTools) return;
+    this.equippedToolSlot = 1;
+    this.keyboard.setEquippedSlot(1);
     if (this.decoyAimArmed) {
-      // Pressing a second time throws immediately in facing direction
-      this.decoyAimArmed = false;
       this.touch.triggerTool(1);
     } else {
       this.decoyAimArmed = true;
+      this.emitHudNow();
     }
-    this.emitHudNow();
+  }
+
+  public triggerToolFromUi(tool: 1 | 2 | 3): void {
+    this.audio.unlock();
+    if (this.sim.world.modifiers.disableTools) return;
+    this.equippedToolSlot = tool;
+    this.keyboard.setEquippedSlot(tool);
+    if (tool === 1) {
+      this.armDecoyAim();
+    } else {
+      this.decoyAimArmed = false;
+      this.touch.triggerTool(tool);
+    }
   }
 
   public create(): void {
@@ -101,13 +129,8 @@ export class PlayScene extends Phaser.Scene {
     this.fxView.setReducedMotion(this.reducedMotion);
     this.debugOverlay = new DebugOverlay(this);
 
-    this.aimReticle = this.add
-      .circle(0, 0, 14, PALETTE.warningNum, 0.25)
-      .setStrokeStyle(2, PALETTE.warningNum, 0.9)
-      .setDepth(15)
-      .setVisible(false);
+    this.toolPreviewGraphics = this.add.graphics().setDepth(15);
 
-    // Center camera immediately on player spawn
     this.cameras.main.centerOn(w.player.x * TILE_SIZE, w.player.y * TILE_SIZE);
 
     this.unsubs.push(
@@ -142,11 +165,19 @@ export class PlayScene extends Phaser.Scene {
       this.sim.bus.on('alarm.changed', () => {
         this.emitHudNow();
       }),
+      this.sim.bus.on('guard.adapted', () => {
+        if (!this.noticeKey) {
+          this.noticeKey = 'guard_adapted';
+          this.noticeTimer = 2.4;
+        }
+        this.emitHudNow();
+      }),
       this.sim.bus.on('item.collected', () => {
         this.emitHudNow();
       }),
       this.sim.bus.on('mission.ended', () => {
         this.activePuzzleDesc = null;
+        this.decoyAimArmed = false;
         this.emitHudNow();
       }),
     );
@@ -175,6 +206,14 @@ export class PlayScene extends Phaser.Scene {
     const touchIntent = this.touch.sampleIntent();
     let merged = mergeInputIntents(kbIntent, touchIntent);
 
+    if (merged.equippedSlot && merged.equippedSlot !== this.equippedToolSlot) {
+      this.equippedToolSlot = merged.equippedSlot;
+      if (this.equippedToolSlot !== 1) {
+        this.decoyAimArmed = false;
+      }
+      this.emitHudNow();
+    }
+
     if (merged.pausePressed) {
       this.callbacks.onPauseToggle();
     }
@@ -182,15 +221,18 @@ export class PlayScene extends Phaser.Scene {
       this.callbacks.onMapToggle();
     }
 
-    // Arm decoy targeting reticle on keyboard Digit1 unless second press or aim tile ready
     if (merged.selectedTool === 1 && !this.queuedToolAim) {
       if (!this.decoyAimArmed) {
-        this.decoyAimArmed = true;
+        if (this.sim.world.inventory.tools.decoy > 0 && !this.sim.world.modifiers.disableTools) {
+          this.decoyAimArmed = true;
+        }
         merged = { ...merged, selectedTool: null };
         this.emitHudNow();
       } else {
         this.decoyAimArmed = false;
       }
+    } else if (merged.selectedTool !== null && merged.selectedTool !== 1) {
+      this.decoyAimArmed = false;
     }
 
     if (this.queuedToolAim) {
@@ -213,7 +255,6 @@ export class PlayScene extends Phaser.Scene {
     this.updateCameraFollow(dtSec);
     this.syncAllViews(dtSec, false);
 
-    // Throttle React HUD emissions to max 10 Hz
     this.hudEmitAccum += deltaMs / 1000;
     if (this.hudEmitAccum >= 0.1) {
       this.hudEmitAccum = 0;
@@ -224,6 +265,10 @@ export class PlayScene extends Phaser.Scene {
   private handlePointerDown(pointer: Phaser.Input.Pointer): void {
     this.audio.unlock();
     if (!this.decoyAimArmed) return;
+    if (pointer.rightButtonDown()) {
+      this.cancelDecoyAim();
+      return;
+    }
     if (this.sim.world.mission.paused || this.sim.world.mission.outcome !== 'active') return;
 
     const worldPt = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
@@ -250,6 +295,116 @@ export class PlayScene extends Phaser.Scene {
     );
   }
 
+  private syncToolPreview(): void {
+    const gfx = this.toolPreviewGraphics;
+    if (!gfx) return;
+    gfx.clear();
+
+    const w = this.sim.world;
+    if (w.mission.outcome !== 'active' || w.mission.paused || w.modifiers.disableTools) return;
+
+    const p = w.player;
+    const px = p.x * TILE_SIZE;
+    const py = p.y * TILE_SIZE;
+
+    if (this.decoyAimArmed) {
+      // Throw range boundary around player
+      gfx.lineStyle(1.4, PALETTE.warningNum, 0.35);
+      gfx.strokeCircle(px, py, TOOLS_CONFIG.decoyRangeTiles * TILE_SIZE);
+
+      const ptr = this.input.activePointer;
+      const worldPt = this.cameras.main.getWorldPoint(ptr.x, ptr.y);
+      let targetX = Math.floor(worldPt.x / TILE_SIZE) + 0.5;
+      let targetY = Math.floor(worldPt.y / TILE_SIZE) + 0.5;
+
+      const dx = targetX - p.x;
+      const dy = targetY - p.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > TOOLS_CONFIG.decoyRangeTiles && dist > 1e-4) {
+        const scale = TOOLS_CONFIG.decoyRangeTiles / dist;
+        targetX = p.x + dx * scale;
+        targetY = p.y + dy * scale;
+      }
+
+      const ray = castRayDDA(p.x, p.y, targetX, targetY, (tx, ty) => w.grid.isSolid(tx, ty));
+      if (!ray.clear) {
+        const safeT = Math.max(0, ray.t - 0.15);
+        targetX = p.x + (targetX - p.x) * safeT;
+        targetY = p.y + (targetY - p.y) * safeT;
+      }
+
+      const lx = targetX * TILE_SIZE;
+      const ly = targetY * TILE_SIZE;
+
+      // Trajectory arc dots from player to clamped landing tile
+      const steps = 10;
+      for (let i = 1; i < steps; i++) {
+        const t = i / steps;
+        const ax = px + (lx - px) * t;
+        const ay = py + (ly - py) * t - Math.sin(t * Math.PI) * 16;
+        gfx.fillStyle(PALETTE.warningNum, 0.7);
+        gfx.fillCircle(ax, ay, 2);
+      }
+
+      // Acoustic lure reach at landing point
+      const lureRadPx = TOOLS_CONFIG.decoyNoiseRadius * TILE_SIZE;
+      gfx.fillStyle(PALETTE.warningNum, 0.09);
+      gfx.fillCircle(lx, ly, lureRadPx);
+      gfx.lineStyle(1.8, PALETTE.warningNum, 0.55);
+      gfx.strokeCircle(lx, ly, lureRadPx);
+
+      // Landing target crosshair
+      gfx.lineStyle(2, 0xfff0b3, 0.95);
+      gfx.strokeCircle(lx, ly, 10);
+      gfx.beginPath();
+      gfx.moveTo(lx - 14, ly);
+      gfx.lineTo(lx + 14, ly);
+      gfx.moveTo(lx, ly - 14);
+      gfx.lineTo(lx, ly + 14);
+      gfx.strokePath();
+
+      // Highlight guards that will hear the decoy
+      for (const g of w.guards) {
+        if (Math.hypot(g.x - targetX, g.y - targetY) <= TOOLS_CONFIG.decoyNoiseRadius) {
+          gfx.lineStyle(2, PALETTE.warningNum, 0.9);
+          gfx.strokeCircle(g.x * TILE_SIZE, g.y * TILE_SIZE, 22);
+        }
+      }
+      return;
+    }
+
+    if (this.hoveredTool === 2 && w.inventory.tools.emp > 0) {
+      const empRadPx = TOOLS_CONFIG.empRadiusTiles * TILE_SIZE;
+      gfx.fillStyle(PALETTE.blueKeyNum, 0.08);
+      gfx.fillCircle(px, py, empRadPx);
+      gfx.lineStyle(2, 0x70c7ff, 0.65);
+      gfx.strokeCircle(px, py, empRadPx);
+
+      for (const cam of w.cameras) {
+        if (Math.hypot(cam.x - p.x, cam.y - p.y) <= TOOLS_CONFIG.empRadiusTiles) {
+          gfx.lineStyle(2.2, 0x94ffff, 0.95);
+          gfx.strokeCircle(cam.x * TILE_SIZE, cam.y * TILE_SIZE, 19);
+        }
+      }
+      for (const laser of w.lasers) {
+        const hit = laser.cells.some(
+          (c) => Math.hypot(c.x + 0.5 - p.x, c.y + 0.5 - p.y) <= TOOLS_CONFIG.empRadiusTiles,
+        );
+        if (hit && laser.cells.length > 0) {
+          const c0 = laser.cells[0];
+          gfx.lineStyle(2.2, 0x94ffff, 0.95);
+          gfx.strokeCircle((c0.x + 0.5) * TILE_SIZE, (c0.y + 0.5) * TILE_SIZE, 14);
+        }
+      }
+    } else if (this.hoveredTool === 3 && w.inventory.tools.scanner > 0) {
+      const scanRadPx = TOOLS_CONFIG.scannerRadiusTiles * TILE_SIZE;
+      gfx.fillStyle(PALETTE.accentNum, 0.05);
+      gfx.fillCircle(px, py, scanRadPx);
+      gfx.lineStyle(1.6, PALETTE.accentNum, 0.5);
+      gfx.strokeCircle(px, py, scanRadPx);
+    }
+  }
+
   private syncAllViews(dt: number, forceCones: boolean): void {
     const w = this.sim.world;
     this.mapView?.sync(w, this.reducedMotion);
@@ -260,15 +415,7 @@ export class PlayScene extends Phaser.Scene {
     this.playerView?.sync(w, this.reducedMotion);
     this.fxView?.sync(w);
     this.debugOverlay?.sync(w);
-
-    if (this.aimReticle) {
-      this.aimReticle.setVisible(this.decoyAimArmed);
-      if (this.decoyAimArmed) {
-        const ptr = this.input.activePointer;
-        const pt = this.cameras.main.getWorldPoint(ptr.x, ptr.y);
-        this.aimReticle.setPosition(pt.x, pt.y);
-      }
-    }
+    this.syncToolPreview();
   }
 
   public emitHudNow(): void {
@@ -290,6 +437,7 @@ export class PlayScene extends Phaser.Scene {
 
     this.callbacks.onHudUpdate({
       levelId: w.level.id,
+      difficulty: w.modifiers.difficulty ?? 'normal',
       elapsedSeconds: w.mission.elapsedSeconds,
       parSeconds: w.level.parSeconds,
       paused: w.mission.paused,
@@ -297,6 +445,7 @@ export class PlayScene extends Phaser.Scene {
       highestAlarmReached: w.alarm.highestLevelReached,
       lockdownRemaining: w.alarm.lockdownTimer,
       maxDetectionMeter: maxMeter,
+      adaptedGuardCount: w.guards.filter((g) => g.patrolAdapted).length,
       redKey: w.inventory.redKey,
       blueKey: w.inventory.blueKey,
       noteRead: w.inventory.noteRead,
@@ -305,6 +454,7 @@ export class PlayScene extends Phaser.Scene {
       lootCollected: w.inventory.lootCollected,
       lootTotal: w.inventory.lootTotal,
       tools: { ...w.inventory.tools },
+      equippedToolSlot: this.equippedToolSlot,
       decoyAimArmed: this.decoyAimArmed,
       scannerTimer: w.inventory.scannerTimer,
       vaultOpened: w.vault.opened,
@@ -371,6 +521,6 @@ export class PlayScene extends Phaser.Scene {
     this.playerView?.destroy();
     this.fxView?.destroy();
     this.debugOverlay?.destroy();
-    this.aimReticle?.destroy();
+    this.toolPreviewGraphics?.destroy();
   }
 }

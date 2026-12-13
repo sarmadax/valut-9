@@ -1,9 +1,11 @@
-import { Calendar, ChevronLeft, ChevronRight, Coins, Crosshair, Map, Play, Settings as SettingsIcon, Star, Wrench } from 'lucide-react';
+import { Calendar, ChevronLeft, ChevronRight, Coins, Crosshair, Map, Play, Settings as SettingsIcon, Star, Target, Wrench } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { I18nDict } from '../../i18n';
+import { LEVELS } from '../../levels';
+import { countCompletedChallenges, SPECIAL_CHALLENGES } from '../../progression/challenges';
 import type { DailyChallengeSpec } from '../../progression/daily';
 import { countTotalStars } from '../../progression/unlocks';
-import type { SaveDataV1 } from '../../save/schema';
+import type { DifficultyMode, SaveDataV1 } from '../../save/schema';
 
 interface MainMenuProps {
   save: SaveDataV1;
@@ -11,9 +13,12 @@ interface MainMenuProps {
   daily: DailyChallengeSpec;
   continueLevelId: number;
   maxStars: number;
+  difficulty: DifficultyMode;
+  onChangeDifficulty: (mode: DifficultyMode) => void;
   onContinue: () => void;
   onLevelSelect: () => void;
   onDailyChallenge: () => void;
+  onChallenges: () => void;
   onUpgrades: () => void;
   onSettings: () => void;
 }
@@ -58,14 +63,18 @@ export function MainMenu({
   daily,
   continueLevelId,
   maxStars,
+  difficulty,
+  onChangeDifficulty,
   onContinue,
   onLevelSelect,
   onDailyChallenge,
+  onChallenges,
   onUpgrades,
   onSettings,
 }: MainMenuProps) {
   const totalStars = countTotalStars(save);
   const installedUpgrades = Object.values(save.upgrades).reduce((a, b) => a + b, 0);
+  const clearedChallenges = countCompletedChallenges(save);
   const [activeIndex, setActiveIndex] = useState(0);
   const [manualOverride, setManualOverride] = useState(false);
   const [failedSrcs, setFailedSrcs] = useState<Record<string, boolean>>({});
@@ -192,6 +201,35 @@ export function MainMenu({
             <DirectionalChevron className="w-5 h-5 transition-transform duration-150 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
           </button>
 
+          {/* Difficulty Mode Selector */}
+          <div className="p-3 rounded-lg bg-[#0D1525]/88 border border-[#293C5E] flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[#9BB0CF] whitespace-nowrap">
+                {dict.difficulty.title}
+              </span>
+              <div className="grid grid-cols-3 gap-1.5 flex-1 max-w-xs">
+                {(['easy', 'normal', 'hard'] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    data-testid={`menu-diff-${mode}-btn`}
+                    onClick={() => onChangeDifficulty(mode)}
+                    className={`min-h-10 px-2 rounded border text-xs font-bold whitespace-nowrap transition-colors ${
+                      difficulty === mode
+                        ? 'bg-[#35E0C2] text-[#070B14] border-[#35E0C2]'
+                        : 'bg-[#0B1220] text-[#E8EEF7] border-[#293C5E] hover:border-[#35E0C2]/70'
+                    }`}
+                  >
+                    {dict.difficulty[mode]}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p className="text-[11px] text-[#8FA5C7] leading-snug">
+              {dict.difficulty[`${difficulty}Desc`]}
+            </p>
+          </div>
+
           {/* Classic Game Menu Vertical Navigation Stack */}
           <nav aria-label="Main Menu" className="flex flex-col gap-2.5">
             <button
@@ -207,7 +245,7 @@ export function MainMenu({
                 </span>
               </div>
               <span className="font-num text-xs text-[#8FA5C7] group-hover:text-[#E8EEF7] tabular-nums">
-                01–10
+                01–{String(LEVELS.length).padStart(2, '0')}
               </span>
             </button>
 
@@ -234,6 +272,27 @@ export function MainMenu({
                   <span className="text-[#F2C94C]">{daily.dateKey}</span>
                 )}
               </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={onChallenges}
+              className="group min-h-14 w-full px-4 py-3 rounded-lg bg-[#0D1525]/88 hover:bg-[#142038]/95 border border-[#293C5E] hover:border-[#35E0C2]/70 flex items-center justify-between gap-3 text-start transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E0C2]"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <Target className="w-5 h-5 text-[#FFB020] shrink-0" />
+                <div className="flex flex-col min-w-0">
+                  <span className="font-semibold text-sm sm:text-base whitespace-nowrap">
+                    {dict.menu.challenges}
+                  </span>
+                  <span className="text-xs text-[#9BB0CF] truncate">
+                    {dict.menu.challengesSub}
+                  </span>
+                </div>
+              </div>
+              <span className="font-num text-xs text-[#FFB020] font-semibold tabular-nums shrink-0">
+                {clearedChallenges}/{SPECIAL_CHALLENGES.length}
+              </span>
             </button>
 
             <button

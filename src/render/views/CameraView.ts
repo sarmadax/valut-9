@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { DETECTION_CONFIG, PALETTE, TILE_SIZE } from '../../core/config';
+import { DETECTION_CONFIG, PALETTE, TILE_SIZE, TOOLS_CONFIG } from '../../core/config';
 import type { World } from '../../core/world/World';
 
 interface CameraVisual {
@@ -10,8 +10,10 @@ interface CameraVisual {
 
 export class CameraView {
   private readonly visuals = new Map<string, CameraVisual>();
+  private readonly empGraphics: Phaser.GameObjects.Graphics;
 
   constructor(scene: Phaser.Scene, world: World) {
+    this.empGraphics = scene.add.graphics().setDepth(12);
     for (const cam of world.cameras) {
       const cx = cam.x * TILE_SIZE;
       const cy = cam.y * TILE_SIZE;
@@ -30,22 +32,41 @@ export class CameraView {
   }
 
   public sync(world: World): void {
+    const empGfx = this.empGraphics;
+    empGfx.clear();
+    const maxEmpSec = TOOLS_CONFIG.empBaseSeconds + world.modifiers.extraEmpSeconds;
+
     for (const cam of world.cameras) {
       const v = this.visuals.get(cam.id);
       if (!v) continue;
 
+      const cx = cam.x * TILE_SIZE;
+      const cy = cam.y * TILE_SIZE;
       const disabled = cam.permanentlyDisabled || cam.disabledTimer > 0;
       v.sprite.setRotation(cam.currentAngleRad);
-      v.sprite.setAlpha(disabled ? 0.4 : 1);
+      v.sprite.setAlpha(disabled ? 0.45 : 1);
 
-      const ledX = cam.x * TILE_SIZE + Math.cos(cam.currentAngleRad) * 11.5;
-      const ledY = cam.y * TILE_SIZE + Math.sin(cam.currentAngleRad) * 11.5;
+      const ledX = cx + Math.cos(cam.currentAngleRad) * 11.5;
+      const ledY = cy + Math.sin(cam.currentAngleRad) * 11.5;
       v.halo.setPosition(ledX, ledY);
       v.led.setPosition(ledX, ledY);
 
       if (disabled) {
-        v.halo.setFillStyle(0x556677, 0.12);
-        v.led.setFillStyle(0x556677, 0.55);
+        v.halo.setFillStyle(0x4da6ff, 0.16);
+        v.led.setFillStyle(0x4da6ff, 0.45);
+
+        if (!cam.permanentlyDisabled && cam.disabledTimer > 0) {
+          const frac = Math.min(1, cam.disabledTimer / Math.max(1, maxEmpSec));
+          empGfx.lineStyle(2.2, 0x70d6ff, 0.85);
+          empGfx.beginPath();
+          empGfx.arc(cx, cy, 18, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * frac, false);
+          empGfx.strokePath();
+
+          // Subtle flickering EMP static spark
+          const sparkAngle = world.simTime * 14 + cx;
+          empGfx.fillStyle(0xa6ffff, 0.8);
+          empGfx.fillCircle(cx + Math.cos(sparkAngle) * 12, cy + Math.sin(sparkAngle) * 12, 1.8);
+        }
       } else if (cam.detectionMeter >= DETECTION_CONFIG.caughtThreshold) {
         v.halo.setFillStyle(PALETTE.dangerNum, 0.4);
         v.led.setFillStyle(PALETTE.dangerNum, 1);
@@ -60,6 +81,7 @@ export class CameraView {
   }
 
   public destroy(): void {
+    this.empGraphics.destroy();
     for (const v of this.visuals.values()) {
       v.sprite.destroy();
       v.halo.destroy();
