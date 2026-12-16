@@ -161,6 +161,40 @@ export function TouchControls({
               </span>
             </button>
           )}
+          {hud.akkarMode && (
+            <button
+              type="button"
+              onClick={() => touch.triggerTool(4)}
+              disabled={(hud.tools.neutralizer ?? 0) <= 0 || hud.hiding}
+              style={{ minWidth: btnMinSize, minHeight: btnMinSize }}
+              className="px-2.5 py-1 rounded-lg border border-[#F2C94C]/70 bg-[#151F32]/90 text-[#F2C94C] disabled:opacity-35 flex flex-col items-center justify-center text-xs"
+            >
+              <ToolArt kind="neutralizer" className="w-6 h-6" />
+              <span className="font-num text-[11px] font-bold">
+                {dict.hud.neutralizer} {hud.tools.neutralizer ?? 0}
+              </span>
+            </button>
+          )}
+          {hud.akkarMode && (
+            <button
+              type="button"
+              onClick={() => touch.triggerTool(5)}
+              disabled={(hud.tools.demolition ?? 0) <= 0 || hud.hiding || Boolean(hud.demolitionArmed)}
+              style={{ minWidth: btnMinSize, minHeight: btnMinSize }}
+              className={`px-2.5 py-1 rounded-lg border flex flex-col items-center justify-center text-xs ${
+                hud.demolitionArmed
+                  ? 'border-[#FF4D5E] bg-[#2B1018]/95 text-[#FF4D5E]'
+                  : 'border-[#FF4D5E]/70 bg-[#151F32]/90 text-[#E8EEF7] disabled:opacity-35'
+              }`}
+            >
+              <ToolArt kind="demolition" className="w-6 h-6" />
+              <span className="font-num text-[11px] font-bold">
+                {hud.demolitionArmed
+                  ? `${Math.ceil(hud.demolitionCountdown ?? 0)}${dict.common.secondsShort}`
+                  : dict.hud.demolition}
+              </span>
+            </button>
+          )}
         </div>
       )}
 

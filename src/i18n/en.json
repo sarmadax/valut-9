@@ -62,7 +62,10 @@
     "slideMuseumTitle": "Surveillance & Patrol Evasion",
     "slideMuseumDesc": "Read guard routes and camera sweeps before making your move.",
     "slideOpsTitle": "Safehouse Tactical Bench",
-    "slideOpsDesc": "Upgrade silent boots, night suits, and EMP disruption gear."
+    "slideOpsDesc": "Upgrade silent boots, night suits, and EMP disruption gear.",
+    "akkarEndTitle": "THE END — Akkar Edition",
+    "akkarEndSub": "Career dossier, Boss award & final sweep (L01–L16)",
+    "akkarEndBadge": "VIP File"
   },
   "levels": {
     "title": "Facility Blueprints",
@@ -176,7 +179,17 @@
     "checkpointSaved": "Checkpoint Saved",
     "guardAdapted": "Intel: Guards adapted their patrol routes!",
     "adaptedGuardsTag": "Adapted Guards",
-    "slotUseHint": "Press Q to use"
+    "slotUseHint": "Press Q to use",
+    "neutralizer": "Akkar Disrupter",
+    "neutralizerDesc": "Akkar's custom tactical disrupter — neutralizes any guard in sightline (15 charges).",
+    "demolition": "Breach Charge",
+    "demolitionDesc": "Unlocks every door and arms a 30s facility overload countdown before extraction.",
+    "akkarEliminated": "Guard neutralized silently!",
+    "demolitionArmedNotice": "Breach Charge armed! Extract at Exit E within 30s!",
+    "akkarGuardsLeft": "Guards Cleared",
+    "akkarCountdown": "Overload in",
+    "akkarObjectiveSweep": "Neutralize guards (4) or arm Breach Charge (5)",
+    "akkarObjectiveEscape": "Extract at Exit E immediately!"
   },
   "pause": {
     "title": "Operation Paused",
@@ -252,6 +265,8 @@
     "hintCaught": "Hint: Use Sneak (C), shadows, or lockers (E) to stay clear of sight cones.",
     "hintLockdown": "Hint: During lockdown, take the open West corridor straight to Exit E.",
     "hintGhost": "Hint: Under Strict Ghost rules, avoid raising Alarm 2 at any cost.",
+    "reasonDetonated": "The Breach Charge countdown expired before extraction.",
+    "hintDetonated": "Hint: Arming Breach Charge (Key 5) opens all doors — sprint straight to Exit E.",
     "retryFull": "Instant Retry",
     "retryCheckpoint": "From Checkpoint"
   },
@@ -348,5 +363,48 @@
   "orientation": {
     "rotateTitle": "Rotate to Landscape",
     "rotateDesc": "VAULT 09 is built for landscape orientation so cones and controls remain clear."
+  },
+  "akkar": {
+    "title": "THE END — Akkar Dossier",
+    "subtitle": "Final 16-facility syndicate sweep under direct Boss command",
+    "bossName": "The Syndicate Boss",
+    "bossRole": "Encrypted Line · VIP Clearance",
+    "playerCallsign": "Special Operative: Akkar",
+    "commsTitle": "Direct Transmission from the Boss",
+    "msgNext": "Next Message",
+    "msgPrev": "Previous",
+    "msgSkip": "Show All",
+    "msgCounter": "Message {{current}} / {{total}}",
+    "bossMsg1": "Welcome, Akkar. I just reviewed your complete syndicate ledger: {{stars}} stars, {{missions}} cleared operations, and {{cash}} credits banked. No operative in VAULT 09 has matched your precision.",
+    "bossMsg2": "To honor your career, I am authorizing the Syndicate Grand Bounty (+5,000 Cash and Legend status) plus your custom signature arsenal: Akkar's Pulse Disrupter (Slot 4) and the Timed Breach Charge (Slot 5).",
+    "bossMsg3": "Final order: initiate Operation THE END from Mission 1 through Mission 16. Neutralize every patrol in your path, arm the overload charge to blow open every door, and extract before the site collapses.",
+    "careerTitle": "Akkar's Career Dossier",
+    "statMissions": "Missions Cleared",
+    "statStars": "Total Stars",
+    "statGhost": "Ghost Operations",
+    "statCash": "Available Cash",
+    "statChallenges": "Special Contracts",
+    "statGear": "Armory Tier",
+    "statEndProgress": "THE END Progress",
+    "rankLabel": "Syndicate Rank",
+    "rankLegend": "Supreme Syndicate Legend",
+    "rankElite": "First-Class Phantom",
+    "rankOperative": "Special Operations Specialist",
+    "awardTitle": "Syndicate Boss Grand Award",
+    "awardDesc": "Special career honorarium (+5,000 Cash + Permanent Legend Title)",
+    "awardValue": "+5,000 Cash",
+    "awardClaim": "Claim Grand Award",
+    "awardClaimed": "Award & Title Claimed",
+    "gearTitle": "Signature VIP Equipment",
+    "gearSlot4": "Slot 4 · Akkar Disrupter",
+    "gearSlot4Desc": "15 precision charges to neutralize active guards in clear line of sight.",
+    "gearSlot5": "Slot 5 · Overload Breach Charge",
+    "gearSlot5Desc": "Forces every security door open and begins a 30s facility overload countdown.",
+    "launchCampaign": "Launch THE END",
+    "continueCampaign": "Continue THE END (Mission {{level}})",
+    "replayCampaign": "Replay From Mission 1",
+    "stageGridTitle": "Facility Sweep Map (L01–L16)",
+    "stageCleared": "Cleared",
+    "stageReady": "Ready"
   }
 }

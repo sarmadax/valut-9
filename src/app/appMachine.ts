@@ -7,6 +7,7 @@ export type ScreenName =
   | 'MainMenu'
   | 'LevelSelect'
   | 'Challenges'
+  | 'AkkarEnd'
   | 'Briefing'
   | 'Gameplay'
   | 'Pause'
@@ -21,6 +22,7 @@ export interface AppMachineState {
   selectedLevelId: number;
   dailyChallenge: DailyChallengeSpec | null;
   activeChallenge: SpecialChallengeSpec | null;
+  akkarMode: boolean;
   runSeed: number;
   settingsReturnTo: 'MainMenu' | 'Pause';
   lastReward: RewardBreakdown | null;
@@ -32,6 +34,7 @@ export interface AppMachineState {
 export type AppAction =
   | { type: 'OPEN_LEVEL_SELECT' }
   | { type: 'OPEN_CHALLENGES' }
+  | { type: 'OPEN_AKKAR_END' }
   | { type: 'OPEN_UPGRADES' }
   | { type: 'OPEN_SETTINGS'; from: 'MainMenu' | 'Pause' }
   | { type: 'BACK_FROM_SETTINGS' }
@@ -41,6 +44,7 @@ export type AppAction =
       seed: number;
       daily?: DailyChallengeSpec | null;
       challenge?: SpecialChallengeSpec | null;
+      akkarMode?: boolean;
     }
   | { type: 'START_GAMEPLAY'; seed: number }
   | { type: 'PAUSE_GAME' }
@@ -65,6 +69,7 @@ export function createInitialAppState(initialSeed = 1001): AppMachineState {
     selectedLevelId: 1,
     dailyChallenge: null,
     activeChallenge: null,
+    akkarMode: false,
     runSeed: initialSeed,
     settingsReturnTo: 'MainMenu',
     lastReward: null,
@@ -77,9 +82,11 @@ export function createInitialAppState(initialSeed = 1001): AppMachineState {
 export function appReducer(state: AppMachineState, action: AppAction): AppMachineState {
   switch (action.type) {
     case 'OPEN_LEVEL_SELECT':
-      return { ...state, screen: 'LevelSelect', dailyChallenge: null, activeChallenge: null };
+      return { ...state, screen: 'LevelSelect', dailyChallenge: null, activeChallenge: null, akkarMode: false };
     case 'OPEN_CHALLENGES':
-      return { ...state, screen: 'Challenges', dailyChallenge: null, activeChallenge: null };
+      return { ...state, screen: 'Challenges', dailyChallenge: null, activeChallenge: null, akkarMode: false };
+    case 'OPEN_AKKAR_END':
+      return { ...state, screen: 'AkkarEnd', dailyChallenge: null, activeChallenge: null, akkarMode: false };
     case 'OPEN_UPGRADES':
       return { ...state, screen: 'Upgrades' };
     case 'OPEN_SETTINGS':
@@ -94,6 +101,7 @@ export function appReducer(state: AppMachineState, action: AppAction): AppMachin
         runSeed: action.seed,
         dailyChallenge: action.daily ?? null,
         activeChallenge: action.challenge ?? null,
+        akkarMode: Boolean(action.akkarMode),
       };
     case 'START_GAMEPLAY':
       return {
@@ -109,9 +117,9 @@ export function appReducer(state: AppMachineState, action: AppAction): AppMachin
     case 'RESUME_GAME':
       return state.screen === 'Pause' ? { ...state, screen: 'Gameplay' } : state;
     case 'QUIT_TO_LEVELS':
-      return { ...state, screen: 'LevelSelect', dailyChallenge: null, activeChallenge: null };
+      return { ...state, screen: 'LevelSelect', dailyChallenge: null, activeChallenge: null, akkarMode: false };
     case 'QUIT_TO_MENU':
-      return { ...state, screen: 'MainMenu', dailyChallenge: null, activeChallenge: null };
+      return { ...state, screen: 'MainMenu', dailyChallenge: null, activeChallenge: null, akkarMode: false };
     case 'MISSION_COMPLETE':
       return {
         ...state,

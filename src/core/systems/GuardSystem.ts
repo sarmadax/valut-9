@@ -15,6 +15,7 @@ export class GuardSystem {
 
     for (let i = 0; i < world.guards.length; i++) {
       const g = world.guards[i];
+      if (g.neutralized || g.state === 'Neutralized') continue;
       const distToPlayer =
         player.hidingClosetId !== null && !player.seenEnteringCloset
           ? Infinity

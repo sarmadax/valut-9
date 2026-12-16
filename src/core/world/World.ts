@@ -16,7 +16,7 @@ import type { DifficultyMode } from '../../save/schema';
 import { Grid, type DoorState, type TileKind } from './Grid';
 
 export type PlayerGait = 'idle' | 'sneak' | 'walk' | 'run';
-export type GuardStateName = 'Patrol' | 'Suspicious' | 'Investigate' | 'Chase' | 'Search' | 'Return';
+export type GuardStateName = 'Patrol' | 'Suspicious' | 'Investigate' | 'Chase' | 'Search' | 'Return' | 'Neutralized';
 export type MissionOutcome = 'active' | 'victory' | 'caught' | 'lockdown';
 export type InvestigateKind = 'none' | 'sight' | 'noise' | 'decoy' | 'door' | 'flank';
 
@@ -49,6 +49,7 @@ export interface ModifierSet {
   noRunning?: boolean;
   fastGuards?: boolean;
   doubleTools?: boolean;
+  akkarMode?: boolean;
 }
 
 export const DEFAULT_MODIFIERS: ModifierSet = {
@@ -152,6 +153,7 @@ export interface GuardEntity {
   patrolAdapted: boolean;
   decoySkepticism: number;
   checkedHotspotCount: number;
+  neutralized?: boolean;
 }
 
 export interface CameraEntity {
@@ -210,6 +212,8 @@ export interface InventoryState {
     decoy: number;
     emp: number;
     scanner: number;
+    neutralizer?: number;
+    demolition?: number;
   };
   scannerTimer: number;
 }
@@ -281,6 +285,8 @@ export class World {
   public readonly alarm: AlarmState;
   public readonly mission: MissionState;
   public readonly guardMemory: SmartGuardMemory;
+  public akkarDemolitionArmed = false;
+  public akkarDemolitionCountdown = 0;
   public simTime = 0;
 
   constructor(level: LevelData, seed: number, modifiers: ModifierSet = DEFAULT_MODIFIERS) {
@@ -590,6 +596,8 @@ export class World {
         decoy: decoyCount,
         emp: empCount,
         scanner: scannerCount,
+        neutralizer: modifiers.akkarMode ? 15 : 0,
+        demolition: modifiers.akkarMode ? 1 : 0,
       },
       scannerTimer: 0,
     };

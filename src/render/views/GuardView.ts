@@ -148,6 +148,19 @@ export class GuardView {
       v.container.setRotation(g.facingRad);
       v.shadowSprite.setPosition(gx + 2.5, gy + 4);
 
+      if (g.neutralized || g.state === 'Neutralized') {
+        v.container.setAlpha(0.35);
+        v.container.setScale(baseScale * 1.8, baseScale * 0.9);
+        v.flashlightGlow.setVisible(false);
+        v.badgeText.setText('KO').setColor('#7A8B9E').setVisible(true);
+        v.badgeText.setPosition(gx, gy - 20);
+        v.telegraphGraphics.clear();
+        continue;
+      } else {
+        v.container.setAlpha(1);
+        v.flashlightGlow.setVisible(true);
+      }
+
       const moving =
         (g.state === 'Patrol' && g.patrolPauseTimer <= 0 && g.patrolPath.length > 1) ||
         g.state === 'Chase' ||

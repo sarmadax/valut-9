@@ -1,4 +1,4 @@
-import { Calendar, ChevronLeft, ChevronRight, Coins, Crosshair, Map, Play, Settings as SettingsIcon, Star, Target, Wrench } from 'lucide-react';
+import { Calendar, ChevronLeft, ChevronRight, Coins, Crosshair, Flame, Map, Play, Settings as SettingsIcon, Star, Target, Wrench } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { I18nDict } from '../../i18n';
 import { LEVELS } from '../../levels';
@@ -19,6 +19,7 @@ interface MainMenuProps {
   onLevelSelect: () => void;
   onDailyChallenge: () => void;
   onChallenges: () => void;
+  onAkkarEnd: () => void;
   onUpgrades: () => void;
   onSettings: () => void;
 }
@@ -69,12 +70,14 @@ export function MainMenu({
   onLevelSelect,
   onDailyChallenge,
   onChallenges,
+  onAkkarEnd,
   onUpgrades,
   onSettings,
 }: MainMenuProps) {
   const totalStars = countTotalStars(save);
   const installedUpgrades = Object.values(save.upgrades).reduce((a, b) => a + b, 0);
   const clearedChallenges = countCompletedChallenges(save);
+  const akkarEndCleared = LEVELS.filter((l) => Boolean(save.achievements[`the_end_L${l.id}`])).length;
   const [activeIndex, setActiveIndex] = useState(0);
   const [manualOverride, setManualOverride] = useState(false);
   const [failedSrcs, setFailedSrcs] = useState<Record<string, boolean>>({});
@@ -292,6 +295,28 @@ export function MainMenu({
               </div>
               <span className="font-num text-xs text-[#FFB020] font-semibold tabular-nums shrink-0">
                 {clearedChallenges}/{SPECIAL_CHALLENGES.length}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              data-testid="menu-akkar-end-btn"
+              onClick={onAkkarEnd}
+              className="group min-h-14 w-full px-4 py-3 rounded-lg bg-[#1A1019]/90 hover:bg-[#271522]/95 border border-[#FF4D5E]/65 hover:border-[#F2C94C] flex items-center justify-between gap-3 text-start transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2C94C]"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <Flame className="w-5 h-5 text-[#FF4D5E] shrink-0" />
+                <div className="flex flex-col min-w-0">
+                  <span className="font-semibold text-sm sm:text-base text-[#F7D774] whitespace-nowrap truncate">
+                    {dict.menu.akkarEndTitle}
+                  </span>
+                  <span className="text-xs text-[#C7A7B8] truncate">
+                    {dict.menu.akkarEndSub}
+                  </span>
+                </div>
+              </div>
+              <span className="font-num text-xs text-[#FF4D5E] font-bold tabular-nums shrink-0">
+                {akkarEndCleared}/{LEVELS.length}
               </span>
             </button>
 

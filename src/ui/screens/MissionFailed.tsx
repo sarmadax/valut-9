@@ -19,18 +19,23 @@ export function MissionFailedScreen({
   onQuitToLevels,
 }: MissionFailedProps) {
   const isLockdown = hud.outcome === 'lockdown';
+  const isDetonated = hud.outcomeReason === 'facility_detonated';
   const isGhostBreach = hud.outcomeReason === 'ghost_protocol';
 
-  const failReason = isLockdown
-    ? dict.failed.reasonLockdown
-    : isGhostBreach
-      ? dict.failed.reasonGhost
-      : dict.failed.reasonCaught;
-  const failHint = isLockdown
-    ? dict.failed.hintLockdown
-    : isGhostBreach
-      ? dict.failed.hintGhost
-      : dict.failed.hintCaught;
+  const failReason = isDetonated
+    ? dict.failed.reasonDetonated
+    : isLockdown
+      ? dict.failed.reasonLockdown
+      : isGhostBreach
+        ? dict.failed.reasonGhost
+        : dict.failed.reasonCaught;
+  const failHint = isDetonated
+    ? dict.failed.hintDetonated
+    : isLockdown
+      ? dict.failed.hintLockdown
+      : isGhostBreach
+        ? dict.failed.hintGhost
+        : dict.failed.hintCaught;
 
   return (
     <div className="fixed inset-0 z-40 bg-[#0B1220]/90 flex items-center justify-center p-4">

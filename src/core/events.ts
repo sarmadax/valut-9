@@ -28,10 +28,13 @@ export interface CoreEventMap {
     totalStages?: number;
   };
   'puzzle.error': { kind: string; x: number; y: number };
-  'tool.used': { tool: 'decoy' | 'emp' | 'scanner'; x: number; y: number };
+  'tool.used': { tool: 'decoy' | 'emp' | 'scanner' | 'neutralizer' | 'demolition'; x: number; y: number };
   'guard.state': { guardId: string; state: string; x: number; y: number };
   'guard.radio': { guardId: string; x: number; y: number };
   'guard.adapted': { guardId: string; kind: 'hotspot' | 'reverse' | 'door' | 'flank' | 'skeptic'; x: number; y: number };
+  'guard.neutralized': { guardId: string; x: number; y: number; byWeapon: boolean };
+  'facility.demolition_armed': { countdown: number; x: number; y: number };
+  'facility.explosion': { x: number; y: number; radius: number };
   'laser.warning': { laserId: string; x: number; y: number };
   'player.closet': { hiding: boolean; x: number; y: number };
   'mission.ended': {

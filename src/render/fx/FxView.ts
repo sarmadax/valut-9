@@ -25,11 +25,30 @@ interface PulseWave {
   arcs: Array<{ tx: number; ty: number }>;
 }
 
+interface NeutralizerBeam {
+  sx: number;
+  sy: number;
+  tx: number;
+  ty: number;
+  age: number;
+  duration: number;
+}
+
+interface ExplosionBurst {
+  x: number;
+  y: number;
+  radiusPx: number;
+  age: number;
+  duration: number;
+}
+
 export class FxView {
   private readonly graphics: Phaser.GameObjects.Graphics;
   private readonly unsubs: Array<() => void> = [];
   private readonly decoys: DecoyProjectile[] = [];
   private readonly pulses: PulseWave[] = [];
+  private readonly beams: NeutralizerBeam[] = [];
+  private readonly explosions: ExplosionBurst[] = [];
   private readonly recentDisabledTargets: Array<{ x: number; y: number; time: number }> = [];
   private reducedMotion = false;
   private lastPlayerX = 0;
@@ -53,8 +72,51 @@ export class FxView {
       bus.on('device.disable', (ev) => {
         this.recentDisabledTargets.push({ x: ev.x, y: ev.y, time: this.lastSimTime });
       }),
+      bus.on('guard.neutralized', (ev) => {
+        const sx = this.lastPlayerX || ev.x;
+        const sy = this.lastPlayerY || ev.y;
+        this.beams.push({
+          sx: sx * TILE_SIZE,
+          sy: sy * TILE_SIZE,
+          tx: ev.x * TILE_SIZE,
+          ty: ev.y * TILE_SIZE,
+          age: 0,
+          duration: 0.28,
+        });
+        if (!this.reducedMotion) {
+          this.scene.cameras.main.shake(180, 0.006);
+        }
+      }),
+      bus.on('facility.demolition_armed', () => {
+        if (!this.reducedMotion) {
+          this.scene.cameras.main.shake(350, 0.012);
+        }
+      }),
+      bus.on('facility.explosion', (ev) => {
+        this.explosions.push({
+          x: ev.x * TILE_SIZE,
+          y: ev.y * TILE_SIZE,
+          radiusPx: (ev.radius || 2) * TILE_SIZE,
+          age: 0,
+          duration: 0.45,
+        });
+        if (!this.reducedMotion) {
+          this.scene.cameras.main.shake(200, 0.008);
+        }
+      }),
       bus.on('tool.used', (ev) => {
-        if (ev.tool === 'decoy') {
+        if (ev.tool === 'neutralizer') {
+          const sx = this.lastPlayerX || ev.x;
+          const sy = this.lastPlayerY || ev.y;
+          this.beams.push({
+            sx: sx * TILE_SIZE,
+            sy: sy * TILE_SIZE,
+            tx: ev.x * TILE_SIZE,
+            ty: ev.y * TILE_SIZE,
+            age: 0,
+            duration: 0.22,
+          });
+        } else if (ev.tool === 'decoy') {
           const sx = this.lastPlayerX || ev.x;
           const sy = this.lastPlayerY || ev.y;
           const sprite = this.scene.add
@@ -229,6 +291,53 @@ export class FxView {
         gfx.lineStyle(2, PALETTE.warningNum, alpha);
         gfx.strokeCircle(rx, ry, radiusPx);
       }
+    }
+
+    // Update & render neutralizer tracer beams & shockwaves
+    for (let i = this.beams.length - 1; i >= 0; i--) {
+      const b = this.beams[i];
+      b.age += dt;
+      if (b.age >= b.duration) {
+        this.beams.splice(i, 1);
+        continue;
+      }
+      const alpha = 1 - b.age / b.duration;
+      gfx.lineStyle(3, 0xffd700, alpha * 0.95);
+      gfx.beginPath();
+      gfx.moveTo(b.sx, b.sy);
+      gfx.lineTo(b.tx, b.ty);
+      gfx.strokePath();
+
+      gfx.lineStyle(1.5, 0xffffff, alpha);
+      gfx.beginPath();
+      gfx.moveTo(b.sx, b.sy);
+      gfx.lineTo(b.tx, b.ty);
+      gfx.strokePath();
+
+      gfx.fillStyle(0xff3333, alpha * 0.7);
+      gfx.fillCircle(b.tx, b.ty, 10 + (1 - alpha) * 16);
+      gfx.lineStyle(2, 0xffd700, alpha * 0.9);
+      gfx.strokeCircle(b.tx, b.ty, 14 + (1 - alpha) * 20);
+    }
+
+    // Update & render facility explosions
+    for (let i = this.explosions.length - 1; i >= 0; i--) {
+      const ex = this.explosions[i];
+      ex.age += dt;
+      if (ex.age >= ex.duration) {
+        this.explosions.splice(i, 1);
+        continue;
+      }
+      const p = ex.age / ex.duration;
+      const curRad = ex.radiusPx * Math.min(1, p * 1.8);
+      const alpha = 1 - p;
+
+      gfx.fillStyle(0xff4500, alpha * 0.35);
+      gfx.fillCircle(ex.x, ex.y, curRad);
+      gfx.lineStyle(3.5, 0xffa500, alpha * 0.95);
+      gfx.strokeCircle(ex.x, ex.y, curRad);
+      gfx.lineStyle(2, 0xffff44, alpha * 0.8);
+      gfx.strokeCircle(ex.x, ex.y, curRad * 0.65);
     }
   }
 

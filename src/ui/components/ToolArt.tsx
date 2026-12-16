@@ -1,6 +1,12 @@
 import type { UpgradeId } from '../../save/schema';
 
-export type TacticalArtKind = UpgradeId | 'decoy' | 'emp' | 'scanner';
+export type TacticalArtKind =
+  | UpgradeId
+  | 'decoy'
+  | 'emp'
+  | 'scanner'
+  | 'neutralizer'
+  | 'demolition';
 
 interface ToolArtProps {
   kind: TacticalArtKind;
@@ -8,6 +14,50 @@ interface ToolArtProps {
 }
 
 export function ToolArt({ kind, className = 'w-10 h-10' }: ToolArtProps) {
+  if (kind === 'neutralizer') {
+    return (
+      <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+        <defs>
+          <linearGradient id="akkarBarrel" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#F2C94C" />
+            <stop offset="55%" stopColor="#B8861A" />
+            <stop offset="100%" stopColor="#4A3408" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M10 34 L22 28 L52 28 L56 32 L52 36 L26 36 L21 48 L14 48 L17 37 L10 37 Z"
+          fill="#1B2840"
+          stroke="#080D16"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+        <rect x="23" y="25" width="28" height="6.5" rx="2" fill="url(#akkarBarrel)" stroke="#080D16" strokeWidth="1.4" />
+        <rect x="44" y="29" width="12" height="4" rx="1.5" fill="#35E0C2" />
+        <path d="M56 31 L61 28 M57 32 L62 32 M56 33 L61 36" stroke="#FFD700" strokeWidth="1.8" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (kind === 'demolition') {
+    return (
+      <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+        <defs>
+          <linearGradient id="demoCase" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#3B4F73" />
+            <stop offset="100%" stopColor="#121B2B" />
+          </linearGradient>
+        </defs>
+        <rect x="12" y="18" width="40" height="30" rx="5" fill="url(#demoCase)" stroke="#080C15" strokeWidth="2.2" />
+        <rect x="18" y="24" width="28" height="12" rx="2" fill="#08101C" stroke="#FF4D5E" strokeWidth="1.4" />
+        <path d="M23 30 L29 30 M32 27 L32 33 M35 30 L41 30" stroke="#FF4D5E" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="20" cy="42" r="2.5" fill="#FFB020" />
+        <circle cx="32" cy="42" r="2.5" fill="#FF4D5E" />
+        <circle cx="44" cy="42" r="2.5" fill="#35E0C2" />
+        <path d="M26 18 L26 12 L38 12 L38 18" fill="none" stroke="#F2C94C" strokeWidth="2.4" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
   const normalized: UpgradeId =
     kind === 'decoy'
       ? 'decoy_pocket'

@@ -49,7 +49,7 @@ export class PlayScene extends Phaser.Scene {
   private hudEmitAccum = 0;
   private decoyAimArmed = false;
   private equippedToolSlot: ToolSlot = 1;
-  private hoveredTool: 1 | 2 | 3 | null = null;
+  private hoveredTool: ToolSlot | null = null;
   private queuedToolAim: { x: number; y: number } | null = null;
   private timeScale = 1;
   private reducedMotion = false;
@@ -78,7 +78,7 @@ export class PlayScene extends Phaser.Scene {
     }
   }
 
-  public setHoveredTool(tool: 1 | 2 | 3 | null): void {
+  public setHoveredTool(tool: ToolSlot | null): void {
     this.hoveredTool = tool;
   }
 
@@ -100,7 +100,7 @@ export class PlayScene extends Phaser.Scene {
     }
   }
 
-  public triggerToolFromUi(tool: 1 | 2 | 3): void {
+  public triggerToolFromUi(tool: ToolSlot): void {
     this.audio.unlock();
     if (this.sim.world.modifiers.disableTools) return;
     this.equippedToolSlot = tool;
@@ -169,6 +169,15 @@ export class PlayScene extends Phaser.Scene {
         if (!this.noticeKey) {
           this.noticeKey = 'guard_adapted';
           this.noticeTimer = 2.4;
+        }
+        this.emitHudNow();
+      }),
+      this.sim.bus.on('guard.neutralized', () => {
+        this.emitHudNow();
+      }),
+      this.sim.bus.on('facility.demolition_armed', () => {
+        if (!this.reducedMotion) {
+          this.cameras.main.shake(350, 0.012);
         }
         this.emitHudNow();
       }),
@@ -402,6 +411,20 @@ export class PlayScene extends Phaser.Scene {
       gfx.fillCircle(px, py, scanRadPx);
       gfx.lineStyle(1.6, PALETTE.accentNum, 0.5);
       gfx.strokeCircle(px, py, scanRadPx);
+    } else if (this.hoveredTool === 4 && (w.inventory.tools.neutralizer ?? 0) > 0) {
+      const rangePx = 8.5 * TILE_SIZE;
+      gfx.lineStyle(1.4, PALETTE.lootNum, 0.45);
+      gfx.strokeCircle(px, py, rangePx);
+      for (const g of w.guards) {
+        if (g.neutralized || g.state === 'Neutralized') continue;
+        if (Math.hypot(g.x - p.x, g.y - p.y) <= 8.5) {
+          const ray = castRayDDA(p.x, p.y, g.x, g.y, (tx, ty) => w.grid.isOpaque(tx, ty));
+          if (ray.clear) {
+            gfx.lineStyle(2, PALETTE.lootNum, 0.85);
+            gfx.strokeCircle(g.x * TILE_SIZE, g.y * TILE_SIZE, 22);
+          }
+        }
+      }
     }
   }
 
@@ -454,6 +477,11 @@ export class PlayScene extends Phaser.Scene {
       lootCollected: w.inventory.lootCollected,
       lootTotal: w.inventory.lootTotal,
       tools: { ...w.inventory.tools },
+      akkarMode: Boolean(w.modifiers.akkarMode),
+      guardsTotal: w.guards.length,
+      guardsNeutralized: w.guards.filter((g) => g.neutralized || g.state === 'Neutralized').length,
+      demolitionCountdown: w.akkarDemolitionCountdown,
+      demolitionArmed: w.akkarDemolitionArmed,
       equippedToolSlot: this.equippedToolSlot,
       decoyAimArmed: this.decoyAimArmed,
       scannerTimer: w.inventory.scannerTimer,

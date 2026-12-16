@@ -95,6 +95,59 @@ export class ToolSystem {
       world.inventory.tools.scanner -= 1;
       world.inventory.scannerTimer = TOOLS_CONFIG.scannerBaseSeconds + world.modifiers.extraScannerSeconds;
       bus.emit('tool.used', { tool: 'scanner', x: p.x, y: p.y });
+    } else if (intent.selectedTool === 4) {
+      if ((world.inventory.tools.neutralizer ?? 0) <= 0) return;
+      world.inventory.tools.neutralizer = Math.max(0, (world.inventory.tools.neutralizer ?? 1) - 1);
+
+      // Find nearest active guard in line of sight within 8 tiles
+      let closestGuard = null;
+      let closestDist = 8.5;
+      for (let i = 0; i < world.guards.length; i++) {
+        const g = world.guards[i];
+        if (g.neutralized || g.state === 'Neutralized') continue;
+        const d = Math.hypot(g.x - p.x, g.y - p.y);
+        if (d <= closestDist) {
+          const ray = castRayDDA(p.x, p.y, g.x, g.y, (tx, ty) => world.grid.isOpaque(tx, ty));
+          if (ray.clear) {
+            closestDist = d;
+            closestGuard = g;
+          }
+        }
+      }
+
+      if (closestGuard) {
+        closestGuard.neutralized = true;
+        closestGuard.state = 'Neutralized';
+        closestGuard.detectionMeter = 0;
+        closestGuard.patrolPath = [];
+        closestGuard.currentPath = [];
+        bus.emit('guard.neutralized', {
+          guardId: closestGuard.id,
+          x: closestGuard.x,
+          y: closestGuard.y,
+          byWeapon: true,
+        });
+        bus.emit('feedback.notice', { key: 'akkar_eliminated' });
+        bus.emit('tool.used', { tool: 'neutralizer', x: closestGuard.x, y: closestGuard.y });
+      } else {
+        const aimX = p.x + Math.cos(p.facingRad) * 4;
+        const aimY = p.y + Math.sin(p.facingRad) * 4;
+        bus.emit('tool.used', { tool: 'neutralizer', x: aimX, y: aimY });
+      }
+    } else if (intent.selectedTool === 5) {
+      if ((world.inventory.tools.demolition ?? 0) <= 0 || world.akkarDemolitionArmed) return;
+      world.inventory.tools.demolition = 0;
+      world.akkarDemolitionArmed = true;
+      world.akkarDemolitionCountdown = 30.0;
+
+      for (let i = 0; i < world.doors.length; i++) {
+        const door = world.doors[i];
+        door.open = true;
+        door.closeTimer = 0;
+      }
+      bus.emit('facility.demolition_armed', { countdown: 30, x: p.x, y: p.y });
+      bus.emit('feedback.notice', { key: 'demolition_armed_notice' });
+      bus.emit('tool.used', { tool: 'demolition', x: p.x, y: p.y });
     }
   }
 }

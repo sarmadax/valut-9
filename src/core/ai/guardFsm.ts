@@ -17,6 +17,10 @@ export function stepGuardFsm(
   distToPlayer: number,
   bus?: EventBus<CoreEventMap>,
 ): FsmTransitionResult {
+  if (guard.neutralized || guard.state === 'Neutralized') {
+    return { nextState: 'Neutralized', enteredNewState: false, shouldRadio: false, caughtPlayer: false };
+  }
+
   let nextState: GuardStateName = guard.state;
   let shouldRadio = false;
   let caughtPlayer = false;

@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import {
   AlertTriangle,
+  Crosshair,
   FileText,
+  Flame,
   Gem,
   KeyRound,
   Map as MapIcon,
@@ -11,10 +13,11 @@ import {
   Timer,
   X,
 } from 'lucide-react';
+import type { ToolSlot } from '../../input/InputIntent';
 import type { I18nDict } from '../../i18n';
 import type { HudSnapshot } from '../../render/HudSnapshot';
 import { Minimap } from '../components/Minimap';
-import { ToolArt } from '../components/ToolArt';
+import { ToolArt, type TacticalArtKind } from '../components/ToolArt';
 
 interface HUDProps {
   hud: HudSnapshot;
@@ -23,8 +26,8 @@ interface HUDProps {
   toolsDisabled?: boolean;
   onPause: () => void;
   onToggleMap: () => void;
-  onToolUse?: (tool: 1 | 2 | 3) => void;
-  onToolHover?: (tool: 1 | 2 | 3 | null) => void;
+  onToolUse?: (tool: ToolSlot) => void;
+  onToolHover?: (tool: ToolSlot | null) => void;
   onCancelDecoyAim?: () => void;
 }
 
@@ -46,14 +49,23 @@ export function HUD({
   onToolHover,
   onCancelDecoyAim,
 }: HUDProps) {
-  const [hoveredTool, setHoveredTool] = useState<1 | 2 | 3 | null>(null);
+  const [hoveredTool, setHoveredTool] = useState<ToolSlot | null>(null);
 
   const needsRed = hud.minimap.doors.some((d) => d.color === 'red' && !d.open) && !hud.redKey;
   const needsBlue = hud.minimap.doors.some((d) => d.color === 'blue' && !d.open) && !hud.blueKey;
   const needsNote = hud.minimap.doors.some((d) => d.color === 'keypad' && !d.open) && !hud.noteRead;
 
+  const guardsTotal = hud.guardsTotal ?? 0;
+  const guardsNeutralized = hud.guardsNeutralized ?? 0;
+
   let objectiveText = dict.hud.objectiveVault;
-  if (hud.vaultOpened) {
+  if (hud.akkarMode) {
+    if (hud.demolitionArmed || (guardsTotal > 0 && guardsNeutralized >= guardsTotal)) {
+      objectiveText = dict.hud.akkarObjectiveEscape;
+    } else {
+      objectiveText = dict.hud.akkarObjectiveSweep;
+    }
+  } else if (hud.vaultOpened) {
     if (hud.mandatoryAllLoot && hud.lootCollected < hud.lootTotal) {
       objectiveText = dict.hud.objectiveLoot;
     } else {
@@ -87,18 +99,21 @@ export function HUD({
     need_terminal_gate: dict.hud.needTerminalGate,
     terminal_locked: dict.hud.terminalLocked,
     guard_adapted: dict.hud.guardAdapted,
+    akkar_eliminated: dict.hud.akkarEliminated,
+    demolition_armed_notice: dict.hud.demolitionArmedNotice,
   };
 
-  const handleSlotHover = (slot: 1 | 2 | 3 | null) => {
+  const handleSlotHover = (slot: ToolSlot | null) => {
     setHoveredTool(slot);
     onToolHover?.(slot);
   };
 
-  const showDesktopTools = !toolsDisabled && !hud.activePuzzle && hud.levelId >= 7;
+  const showDesktopTools =
+    !toolsDisabled && !hud.activePuzzle && (hud.levelId >= 7 || Boolean(hud.akkarMode));
 
   const toolSlots: Array<{
-    slot: 1 | 2 | 3;
-    art: 'decoy' | 'emp' | 'scanner';
+    slot: ToolSlot;
+    art: TacticalArtKind;
     label: string;
     desc: string;
     count: number;
@@ -136,6 +151,26 @@ export function HUD({
       accentBorder: 'border-[#35E0C2]',
       active: hud.scannerTimer > 0,
     },
+    {
+      slot: 4,
+      art: 'neutralizer',
+      label: dict.hud.neutralizer,
+      desc: dict.hud.neutralizerDesc,
+      count: hud.tools.neutralizer ?? 0,
+      unlocked: Boolean(hud.akkarMode),
+      accentBorder: 'border-[#F2C94C]',
+      active: false,
+    },
+    {
+      slot: 5,
+      art: 'demolition',
+      label: dict.hud.demolition,
+      desc: dict.hud.demolitionDesc,
+      count: hud.tools.demolition ?? 0,
+      unlocked: Boolean(hud.akkarMode),
+      accentBorder: 'border-[#FF4D5E]',
+      active: Boolean(hud.demolitionArmed),
+    },
   ];
 
   const hoveredSpec = toolSlots.find((t) => t.slot === hoveredTool);
@@ -158,6 +193,12 @@ export function HUD({
 
             <div className="px-3 py-2 rounded-lg bg-[#151F32] border border-[#3B5278] flex items-center gap-2.5 text-sm">
               <span className="font-semibold text-[#35E0C2]">{objectiveText}</span>
+              {hud.akkarMode && guardsTotal > 0 && (
+                <span className="font-num text-xs text-[#F2C94C] flex items-center gap-1 border-s border-[#3B5278] ps-2 tabular-nums">
+                  <Crosshair className="w-3.5 h-3.5" />
+                  {guardsNeutralized}/{guardsTotal}
+                </span>
+              )}
               {hud.lootTotal > 0 && (
                 <span className="font-num text-xs text-[#F2C94C] flex items-center gap-1 border-s border-[#3B5278] ps-2">
                   <Gem className="w-3.5 h-3.5" />
@@ -185,6 +226,16 @@ export function HUD({
 
           {/* Right/End Cluster: Alarm + Timer + Minimap toggle */}
           <div className="flex items-start gap-2 pointer-events-auto">
+            {hud.demolitionArmed && (
+              <div className="px-3 py-2 rounded-lg bg-[#2B1018] border border-[#FF4D5E] font-num text-sm font-bold text-[#FF4D5E] flex items-center gap-1.5 tabular-nums">
+                <Flame className="w-4 h-4 shrink-0" />
+                <span>
+                  {dict.hud.akkarCountdown} {Math.ceil(hud.demolitionCountdown ?? 0)}
+                  {dict.common.secondsShort}
+                </span>
+              </div>
+            )}
+
             <div className={`px-3 py-2 rounded-lg bg-[#151F32] border ${alarmColor} flex items-center gap-2`}>
               {hud.alarmLevel >= 3 ? (
                 <ShieldAlert className="w-4 h-4 shrink-0" />
@@ -329,7 +380,9 @@ export function HUD({
                         <span>
                           {tool.slot === 3 && hud.scannerTimer > 0
                             ? `${Math.ceil(hud.scannerTimer)}${dict.common.secondsShort}`
-                            : `×${tool.count}`}
+                            : tool.slot === 5 && hud.demolitionArmed
+                              ? `${Math.ceil(hud.demolitionCountdown ?? 0)}${dict.common.secondsShort}`
+                              : `×${tool.count}`}
                         </span>
                         {isEquipped && !disabled && (
                           <span className="text-[10px] text-[#9DB0CE]">[Q]</span>

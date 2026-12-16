@@ -23,6 +23,7 @@ import { SequencePuzzleModal } from '../ui/puzzles/SequencePuzzle';
 import { WiringPuzzleModal } from '../ui/puzzles/WiringPuzzle';
 import { HUD } from '../ui/hud/HUD';
 import { TouchControls } from '../ui/hud/TouchControls';
+import { AkkarTheEndScreen } from '../ui/screens/AkkarTheEnd';
 import { Briefing } from '../ui/screens/Briefing';
 import { ChallengesScreen } from '../ui/screens/Challenges';
 import { LevelSelect } from '../ui/screens/LevelSelect';
@@ -101,8 +102,12 @@ export function App() {
       : machine.activeChallenge
         ? machine.activeChallenge.modifiers
         : buildModifiersFromSave(save);
-    return { ...base, difficulty: save.settings.difficulty };
-  }, [machine.activeChallenge, machine.dailyChallenge, save]);
+    return {
+      ...base,
+      difficulty: save.settings.difficulty,
+      akkarMode: machine.akkarMode,
+    };
+  }, [machine.activeChallenge, machine.akkarMode, machine.dailyChallenge, save]);
 
   // Create fresh GameSimulation per active mission runSeed
   const activeRunKey =
@@ -202,6 +207,19 @@ export function App() {
           usedToolsCount: Math.max(0, startTools - remainTools),
         });
         nextSave = achRes.save;
+
+        if (machine.akkarMode) {
+          const updatedAchievements = {
+            ...nextSave.achievements,
+            [`the_end_L${currentLevel.id}`]: true,
+          };
+          const clearedAllEnd = LEVELS.every((l) => Boolean(updatedAchievements[`the_end_L${l.id}`]));
+          if (clearedAllEnd) {
+            updatedAchievements.the_end_master = true;
+          }
+          nextSave = { ...nextSave, achievements: updatedAchievements };
+        }
+
         persistSave(nextSave);
 
         dispatch({
@@ -219,6 +237,7 @@ export function App() {
       activeSim,
       currentLevel.id,
       machine.activeChallenge,
+      machine.akkarMode,
       machine.dailyChallenge,
       machine.runSeed,
       machine.screen,
@@ -291,6 +310,10 @@ export function App() {
             audio.playUiConfirm();
             dispatch({ type: 'OPEN_CHALLENGES' });
           }}
+          onAkkarEnd={() => {
+            audio.playUiConfirm();
+            dispatch({ type: 'OPEN_AKKAR_END' });
+          }}
           onUpgrades={() => {
             audio.playUiConfirm();
             dispatch({ type: 'OPEN_UPGRADES' });
@@ -341,6 +364,35 @@ export function App() {
         />
       )}
 
+      {machine.screen === 'AkkarEnd' && (
+        <AkkarTheEndScreen
+          save={save}
+          levels={LEVELS}
+          dict={dict}
+          onClaimAward={() => {
+            if (save.achievements.akkar_the_end_award) return;
+            audio.playUiConfirm();
+            let nextSave = addCash(save, 5000);
+            nextSave = {
+              ...nextSave,
+              achievements: { ...nextSave.achievements, akkar_the_end_award: true },
+              cosmeticsUnlocked: nextSave.cosmeticsUnlocked.includes('legend_akkar')
+                ? nextSave.cosmeticsUnlocked
+                : [...nextSave.cosmeticsUnlocked, 'legend_akkar'],
+            };
+            persistSave(nextSave);
+          }}
+          onStartMission={(levelId) => {
+            audio.playUiConfirm();
+            dispatch({ type: 'OPEN_BRIEFING', levelId, seed: nextSeed(), akkarMode: true });
+          }}
+          onBack={() => {
+            audio.playUiCancel();
+            dispatch({ type: 'QUIT_TO_MENU' });
+          }}
+        />
+      )}
+
       {machine.screen === 'Briefing' && (
         <Briefing
           level={currentLevel}
@@ -365,7 +417,13 @@ export function App() {
           }}
           onBack={() => {
             audio.playUiCancel();
-            dispatch({ type: machine.activeChallenge ? 'OPEN_CHALLENGES' : 'OPEN_LEVEL_SELECT' });
+            dispatch({
+              type: machine.akkarMode
+                ? 'OPEN_AKKAR_END'
+                : machine.activeChallenge
+                  ? 'OPEN_CHALLENGES'
+                  : 'OPEN_LEVEL_SELECT',
+            });
           }}
         />
       )}
@@ -499,7 +557,13 @@ export function App() {
               onSettings={() => dispatch({ type: 'OPEN_SETTINGS', from: 'Pause' })}
               onQuit={() => {
                 audio.playUiCancel();
-                dispatch({ type: machine.activeChallenge ? 'OPEN_CHALLENGES' : 'QUIT_TO_LEVELS' });
+                dispatch({
+                  type: machine.akkarMode
+                    ? 'OPEN_AKKAR_END'
+                    : machine.activeChallenge
+                      ? 'OPEN_CHALLENGES'
+                      : 'QUIT_TO_LEVELS',
+                });
               }}
             />
           )}
@@ -535,7 +599,13 @@ export function App() {
               }}
               onQuitToLevels={() => {
                 audio.playUiCancel();
-                dispatch({ type: machine.activeChallenge ? 'OPEN_CHALLENGES' : 'QUIT_TO_LEVELS' });
+                dispatch({
+                  type: machine.akkarMode
+                    ? 'OPEN_AKKAR_END'
+                    : machine.activeChallenge
+                      ? 'OPEN_CHALLENGES'
+                      : 'QUIT_TO_LEVELS',
+                });
               }}
             />
           )}
@@ -583,11 +653,22 @@ export function App() {
           }
           dict={dict}
           onNextMission={() =>
-            dispatch({ type: 'OPEN_BRIEFING', levelId: currentLevel.id + 1, seed: nextSeed() })
+            dispatch({
+              type: 'OPEN_BRIEFING',
+              levelId: currentLevel.id + 1,
+              seed: nextSeed(),
+              akkarMode: machine.akkarMode,
+            })
           }
           onOpenUpgrades={() => dispatch({ type: 'OPEN_UPGRADES' })}
           onBackToLevels={() =>
-            dispatch({ type: machine.activeChallenge ? 'OPEN_CHALLENGES' : 'QUIT_TO_LEVELS' })
+            dispatch({
+              type: machine.akkarMode
+                ? 'OPEN_AKKAR_END'
+                : machine.activeChallenge
+                  ? 'OPEN_CHALLENGES'
+                  : 'QUIT_TO_LEVELS',
+            })
           }
         />
       )}

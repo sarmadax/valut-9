@@ -54,7 +54,14 @@ export interface HudSnapshot {
     decoy: number;
     emp: number;
     scanner: number;
+    neutralizer?: number;
+    demolition?: number;
   };
+  akkarMode?: boolean;
+  guardsTotal?: number;
+  guardsNeutralized?: number;
+  demolitionCountdown?: number;
+  demolitionArmed?: boolean;
   equippedToolSlot: ToolSlot;
   decoyAimArmed: boolean;
   scannerTimer: number;

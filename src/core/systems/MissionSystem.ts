@@ -107,23 +107,50 @@ export class MissionSystem {
       }
     }
 
+    // Handle Akkar mode demolition countdown & facility explosions
+    if (world.modifiers.akkarMode && world.akkarDemolitionArmed) {
+      world.akkarDemolitionCountdown = Math.max(0, world.akkarDemolitionCountdown - dt);
+      if (world.rng.next() < 0.08) {
+        const rx = world.rng.nextInt(1, Math.max(1, world.grid.width - 2));
+        const ry = world.rng.nextInt(1, Math.max(1, world.grid.height - 2));
+        bus.emit('facility.explosion', { x: rx, y: ry, radius: 2 });
+      }
+      if (world.akkarDemolitionCountdown <= 0) {
+        world.mission.outcome = 'lockdown';
+        world.mission.outcomeReason = 'facility_detonated';
+        world.mission.failAtX = world.player.x;
+        world.mission.failAtY = world.player.y;
+        bus.emit('mission.ended', {
+          outcome: 'lockdown',
+          reason: 'facility_detonated',
+          atX: world.player.x,
+          atY: world.player.y,
+        });
+        return;
+      }
+    }
+
     // Check victory condition: vault opened + mandatory loot (if daily modifier) + reach Exit E
     const lootReady =
       !world.modifiers.mandatoryAllLoot ||
       world.inventory.lootCollected >= world.inventory.lootTotal;
 
-    if (world.vault.opened && lootReady) {
+    const akkarVictoryReady =
+      Boolean(world.modifiers.akkarMode) &&
+      (world.akkarDemolitionArmed || world.guards.every((g) => g.neutralized || g.state === 'Neutralized'));
+
+    if ((world.vault.opened && lootReady) || akkarVictoryReady) {
       const distToExit = Math.hypot(
         world.player.x - world.mission.exitX,
         world.player.y - world.mission.exitY,
       );
       if (distToExit <= DETECTION_CONFIG.pointBlankTiles + 0.15) {
         world.mission.outcome = 'victory';
-        world.mission.outcomeReason = 'escaped';
+        world.mission.outcomeReason = world.modifiers.akkarMode ? 'akkar_annihilation' : 'escaped';
         world.mission.activePuzzle = null;
         bus.emit('mission.ended', {
           outcome: 'victory',
-          reason: 'escaped',
+          reason: world.modifiers.akkarMode ? 'akkar_annihilation' : 'escaped',
           atX: world.player.x,
           atY: world.player.y,
         });

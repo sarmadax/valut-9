@@ -15,5 +15,7 @@ export function getGuardSpeedForState(state: GuardStateName): number {
       return GUARD_CONFIG.searchSpeed;
     case 'Return':
       return GUARD_CONFIG.returnSpeed;
+    case 'Neutralized':
+      return 0;
   }
 }

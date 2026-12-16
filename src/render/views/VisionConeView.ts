@@ -26,6 +26,7 @@ export class VisionConeView {
 
     for (let i = 0; i < world.guards.length; i++) {
       const g = world.guards[i];
+      if (g.neutralized || g.state === 'Neutralized') continue;
       this.drawCone(
         world,
         g.x,

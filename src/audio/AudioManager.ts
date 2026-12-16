@@ -109,7 +109,20 @@ export class AudioManager {
           this.playTone(640, 0.16, 'sine', 0.24);
           this.playTone(960, 0.18, 'sine', 0.2, 0.09);
           this.playTone(1280, 0.14, 'sine', 0.1, 0.22);
+        } else if (ev.tool === 'neutralizer') {
+          this.playTone(720, 0.07, 'triangle', 0.28);
+          this.playTone(210, 0.12, 'sawtooth', 0.24, 0.02);
+        } else if (ev.tool === 'demolition') {
+          this.playTone(880, 0.12, 'square', 0.24);
+          this.playTone(660, 0.16, 'square', 0.22, 0.12);
         }
+      }),
+      bus.on('guard.neutralized', () => {
+        this.playTone(320, 0.14, 'triangle', 0.24);
+      }),
+      bus.on('facility.explosion', () => {
+        this.playTone(92, 0.25, 'sawtooth', 0.26);
+        this.playTone(64, 0.3, 'triangle', 0.28, 0.05);
       }),
       bus.on('alarm.changed', (ev) => {
         this.currentAlarmLevel = ev.level;

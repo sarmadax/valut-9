@@ -194,6 +194,8 @@ export function assignFlankPartner(
     .filter(
       (other) =>
         other.id !== chasingGuard.id &&
+        !other.neutralized &&
+        other.state !== 'Neutralized' &&
         (other.state === 'Patrol' || other.state === 'Return'),
     )
     .sort(
