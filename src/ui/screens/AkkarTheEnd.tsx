@@ -16,6 +16,7 @@ import type { I18nDict } from '../../i18n';
 import { countCompletedChallenges, SPECIAL_CHALLENGES } from '../../progression/challenges';
 import { countGhostStars, countTotalStars } from '../../progression/unlocks';
 import type { SaveDataV1 } from '../../save/schema';
+import { LegendProfileCard } from '../components/LegendProfileCard';
 import { ToolArt } from '../components/ToolArt';
 
 interface AkkarTheEndProps {
@@ -23,6 +24,8 @@ interface AkkarTheEndProps {
   levels: LevelData[];
   dict: I18nDict;
   onClaimAward: () => void;
+  onSaveYoutubeUrl: (url: string) => void;
+  onOpenLegendCard: () => void;
   onStartMission: (levelId: number) => void;
   onBack: () => void;
 }
@@ -70,6 +73,8 @@ export function AkkarTheEndScreen({
   levels,
   dict,
   onClaimAward,
+  onSaveYoutubeUrl,
+  onOpenLegendCard,
   onStartMission,
   onBack,
 }: AkkarTheEndProps) {
@@ -137,11 +142,32 @@ export function AkkarTheEndScreen({
           </div>
         </div>
 
-        <div className="font-num text-base font-bold text-[#F2C94C] flex items-center gap-1.5 tabular-nums">
-          <Coins className="w-4 h-4" />
-          <span>{save.cash.toLocaleString()}</span>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={onOpenLegendCard}
+            className="min-h-10 px-3.5 rounded-lg bg-[#151F32] border border-[#F2C94C]/70 hover:border-[#F2C94C] text-xs font-bold text-[#F2C94C] flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <Crown className="w-4 h-4" />
+            <span>{dict.akkar.viewLegendCard}</span>
+          </button>
+
+          <div className="font-num text-base font-bold text-[#F2C94C] flex items-center gap-1.5 tabular-nums">
+            <Coins className="w-4 h-4" />
+            <span>{save.cash.toLocaleString()}</span>
+          </div>
         </div>
       </header>
+
+      <div className="w-full max-w-6xl mx-auto">
+        <LegendProfileCard
+          save={save}
+          totalLevels={levels.length}
+          dict={dict}
+          onSaveYoutubeUrl={onSaveYoutubeUrl}
+          compact
+        />
+      </div>
 
       <main className="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left Column: Boss Comms + Grand Award + Signature Gear */}

@@ -42,6 +42,39 @@ export interface SaveDataV1 {
   equippedSuit: string;
   dailyCompletedDates: string[];
   settings: SettingsState;
+  akkarYoutubeUrl?: string;
+}
+
+export const DEFAULT_AKKAR_YOUTUBE_URL =
+  'https://www.youtube.com/results?search_query=%D8%B9%D9%83%D8%A7%D8%B1';
+
+export function normalizeYoutubeSubscribeUrl(raw?: string): string {
+  const trimmed = (raw ?? '').trim();
+  if (!trimmed) return DEFAULT_AKKAR_YOUTUBE_URL;
+
+  const candidate = trimmed.startsWith('@')
+    ? `https://www.youtube.com/${trimmed}`
+    : /^https?:\/\//i.test(trimmed)
+      ? trimmed
+      : `https://${trimmed}`;
+
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      return DEFAULT_AKKAR_YOUTUBE_URL;
+    }
+    const host = parsed.hostname.toLowerCase();
+    const allowedHosts = ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be'];
+    if (!allowedHosts.includes(host)) {
+      return DEFAULT_AKKAR_YOUTUBE_URL;
+    }
+    if (host.includes('youtube.com') && parsed.pathname !== '/results' && !parsed.searchParams.has('sub_confirmation')) {
+      parsed.searchParams.set('sub_confirmation', '1');
+    }
+    return parsed.toString();
+  } catch {
+    return DEFAULT_AKKAR_YOUTUBE_URL;
+  }
 }
 
 export const CURRENT_SAVE_SCHEMA_VERSION = 1;

@@ -1,4 +1,4 @@
-import { Award, Coins, ArrowRight, Wrench } from 'lucide-react';
+import { Award, Coins, ArrowRight, Crown, Wrench } from 'lucide-react';
 import type { RewardBreakdown } from '../../core/scoring';
 import type { I18nDict } from '../../i18n';
 import type { AchievementSpec } from '../../progression/achievements';
@@ -7,11 +7,13 @@ interface RewardsProps {
   reward: RewardBreakdown;
   achievements: AchievementSpec[];
   isDaily: boolean;
+  isAkkarMode?: boolean;
   challengeBonus?: number;
   hasNextLevel: boolean;
   dict: I18nDict;
   onNextMission: () => void;
   onOpenUpgrades: () => void;
+  onOpenLegendCard?: () => void;
   onBackToLevels: () => void;
 }
 
@@ -19,11 +21,13 @@ export function RewardsScreen({
   reward,
   achievements,
   isDaily,
+  isAkkarMode = false,
   challengeBonus = 0,
   hasNextLevel,
   dict,
   onNextMission,
   onOpenUpgrades,
+  onOpenLegendCard,
   onBackToLevels,
 }: RewardsProps) {
   const lines: Array<{ label: string; amount: number }> = [];
@@ -38,6 +42,7 @@ export function RewardsScreen({
     if (challengeBonus > 0) lines.push({ label: dict.rewards.challengeBonus, amount: challengeBonus });
   }
   const totalEarned = reward.totalCash + challengeBonus;
+  const isAkkarFinale = isAkkarMode && !hasNextLevel && Boolean(onOpenLegendCard);
 
   return (
     <div className="min-h-screen w-full bg-[#0B1220] text-[#E8EEF7] flex items-center justify-center p-4">
@@ -81,6 +86,18 @@ export function RewardsScreen({
           </div>
         )}
 
+        {isAkkarMode && hasNextLevel && onOpenLegendCard && (
+          <button
+            type="button"
+            data-testid="rewards-legend-card-btn"
+            onClick={onOpenLegendCard}
+            className="min-h-11 w-full px-4 rounded-lg bg-[#0B1220] border border-[#F2C94C]/70 hover:border-[#F2C94C] text-[#F2C94C] font-bold text-sm flex items-center justify-center gap-2"
+          >
+            <Crown className="w-4 h-4" />
+            <span>{dict.akkar.viewLegendCard}</span>
+          </button>
+        )}
+
         <div className="flex gap-2">
           <button
             type="button"
@@ -93,11 +110,31 @@ export function RewardsScreen({
 
           <button
             type="button"
-            onClick={hasNextLevel ? onNextMission : onBackToLevels}
-            className="flex-1 min-h-12 px-4 rounded-lg bg-[#35E0C2] text-[#0B1220] font-bold text-sm flex items-center justify-center gap-2"
+            data-testid={isAkkarFinale ? 'rewards-finale-legend-card-btn' : undefined}
+            onClick={
+              isAkkarFinale
+                ? onOpenLegendCard
+                : hasNextLevel
+                  ? onNextMission
+                  : onBackToLevels
+            }
+            className={`flex-1 min-h-12 px-4 rounded-lg font-bold text-sm flex items-center justify-center gap-2 ${
+              isAkkarFinale
+                ? 'bg-[#F2C94C] hover:bg-[#F7D774] text-[#0B1220]'
+                : 'bg-[#35E0C2] text-[#0B1220]'
+            }`}
           >
-            <span>{hasNextLevel ? dict.rewards.nextMission : dict.common.back}</span>
-            <ArrowRight className="w-4 h-4" />
+            {isAkkarFinale ? (
+              <>
+                <Crown className="w-4 h-4" />
+                <span>{dict.akkar.viewLegendCard}</span>
+              </>
+            ) : (
+              <>
+                <span>{hasNextLevel ? dict.rewards.nextMission : dict.common.back}</span>
+                <ArrowRight className="w-4 h-4" />
+              </>
+            )}
           </button>
         </div>
       </div>

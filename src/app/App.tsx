@@ -26,6 +26,7 @@ import { TouchControls } from '../ui/hud/TouchControls';
 import { AkkarTheEndScreen } from '../ui/screens/AkkarTheEnd';
 import { Briefing } from '../ui/screens/Briefing';
 import { ChallengesScreen } from '../ui/screens/Challenges';
+import { LegendCardScreen } from '../ui/screens/LegendCardScreen';
 import { LevelSelect } from '../ui/screens/LevelSelect';
 import { MainMenu } from '../ui/screens/MainMenu';
 import { MissionCompleteScreen } from '../ui/screens/MissionComplete';
@@ -382,11 +383,39 @@ export function App() {
             };
             persistSave(nextSave);
           }}
+          onSaveYoutubeUrl={(url) => {
+            audio.playUiConfirm();
+            persistSave({ ...save, akkarYoutubeUrl: url.trim() });
+          }}
+          onOpenLegendCard={() => {
+            audio.playUiConfirm();
+            dispatch({ type: 'OPEN_LEGEND_CARD' });
+          }}
           onStartMission={(levelId) => {
             audio.playUiConfirm();
             dispatch({ type: 'OPEN_BRIEFING', levelId, seed: nextSeed(), akkarMode: true });
           }}
           onBack={() => {
+            audio.playUiCancel();
+            dispatch({ type: 'QUIT_TO_MENU' });
+          }}
+        />
+      )}
+
+      {machine.screen === 'LegendCard' && (
+        <LegendCardScreen
+          save={save}
+          totalLevels={LEVELS.length}
+          dict={dict}
+          onSaveYoutubeUrl={(url) => {
+            audio.playUiConfirm();
+            persistSave({ ...save, akkarYoutubeUrl: url.trim() });
+          }}
+          onBackToAkkar={() => {
+            audio.playUiConfirm();
+            dispatch({ type: 'OPEN_AKKAR_END' });
+          }}
+          onBackToMenu={() => {
             audio.playUiCancel();
             dispatch({ type: 'QUIT_TO_MENU' });
           }}
@@ -645,6 +674,7 @@ export function App() {
           reward={machine.lastReward}
           achievements={machine.lastAchievements}
           isDaily={Boolean(machine.dailyChallenge)}
+          isAkkarMode={machine.akkarMode}
           challengeBonus={machine.lastChallengeBonus}
           hasNextLevel={
             Boolean(getLevelById(currentLevel.id + 1)) &&
@@ -661,6 +691,10 @@ export function App() {
             })
           }
           onOpenUpgrades={() => dispatch({ type: 'OPEN_UPGRADES' })}
+          onOpenLegendCard={() => {
+            audio.playUiConfirm();
+            dispatch({ type: 'OPEN_LEGEND_CARD' });
+          }}
           onBackToLevels={() =>
             dispatch({
               type: machine.akkarMode

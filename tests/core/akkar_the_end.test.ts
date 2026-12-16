@@ -6,6 +6,8 @@ import type { RewardBreakdown } from '../../src/core/scoring';
 import { GameSimulation } from '../../src/core/simulation';
 import { DEFAULT_MODIFIERS } from '../../src/core/world/World';
 import { createEmptyIntent } from '../../src/input/InputIntent';
+import { DEFAULT_AKKAR_YOUTUBE_URL, normalizeYoutubeSubscribeUrl } from '../../src/save/schema';
+import { AKKAR_PORTRAIT_SRC } from '../../src/ui/components/LegendProfileCard';
 
 function makeAkkarTestLevel(): LevelData {
   return {
@@ -200,9 +202,27 @@ describe('Akkar Special Edition — THE END', () => {
     expect(state.selectedLevelId).toBe(2);
     expect(state.akkarMode).toBe(true);
 
+    // Transition to LegendCard after completing THE END
+    state = appReducer(state, { type: 'OPEN_LEGEND_CARD' });
+    expect(state.screen).toBe('LegendCard');
+    expect(state.akkarMode).toBe(false);
+
     // Exiting back to standard menus clears akkarMode
     state = appReducer(state, { type: 'QUIT_TO_MENU' });
     expect(state.screen).toBe('MainMenu');
     expect(state.akkarMode).toBe(false);
+  });
+
+  it('normalizes YouTube subscribe URLs safely and references local Akkar portrait asset', () => {
+    expect(AKKAR_PORTRAIT_SRC).toBe('/assets/aistudio/photo_5843478262808515073_y_c130e370.jpg');
+    expect(normalizeYoutubeSubscribeUrl('')).toBe(DEFAULT_AKKAR_YOUTUBE_URL);
+    expect(normalizeYoutubeSubscribeUrl('@AkkarGaming')).toBe(
+      'https://www.youtube.com/@AkkarGaming?sub_confirmation=1',
+    );
+    expect(normalizeYoutubeSubscribeUrl('https://www.youtube.com/channel/UC12345')).toBe(
+      'https://www.youtube.com/channel/UC12345?sub_confirmation=1',
+    );
+    expect(normalizeYoutubeSubscribeUrl('javascript:alert(1)')).toBe(DEFAULT_AKKAR_YOUTUBE_URL);
+    expect(normalizeYoutubeSubscribeUrl('https://evil.example.com/@fake')).toBe(DEFAULT_AKKAR_YOUTUBE_URL);
   });
 });

@@ -405,6 +405,24 @@
     "replayCampaign": "إعادة الحملة من المرحلة 1",
     "stageGridTitle": "مسار المنشآت (L01–L16)",
     "stageCleared": "تمت التصفية",
-    "stageReady": "جاهزة للاقتحام"
+    "stageReady": "جاهزة للاقتحام",
+    "legendCardBadge": "البطاقة التعريفية الرسمية · VAULT 09",
+    "legendCardTitle": "الأسطورة عكار",
+    "legendCardSubtitle": "قائد اختراقات VAULT 09 ومنفّذ عملية THE END",
+    "legendCardIdLabel": "الرمز التعريفي",
+    "legendCardIdValue": "AKKAR-09-LEGEND",
+    "legendCardQuote": "«من التسلل الصامت إلى تصفية المراحل الست عشرة، يبقى اسم عكار محفوراً في سجلات VAULT 09 كأسطورة لا تتكرر.»",
+    "legendCardStatusCleared": "أتمّ مهمة النهاية THE END",
+    "legendCardStatusPending": "ملف الأسطورة المعتمد",
+    "youtubeSubscribe": "اشترك في قناة الأسطورة عكار على يوتيوب",
+    "youtubeSubscribeHint": "اضغط للانتقال مباشرة إلى يوتيوب ودعم قناة الأسطورة عكار",
+    "youtubeEditBtn": "تخصيص رابط القناة",
+    "youtubeEditPlaceholder": "@handle أو https://youtube.com/@...",
+    "youtubeSaveBtn": "حفظ الرابط",
+    "youtubeSavedNotice": "تم حفظ رابط القناة",
+    "viewLegendCard": "البطاقة التعريفية للأسطورة عكار",
+    "afterEndBannerTitle": "اكتملت مهمة النهاية — بطاقة الأسطورة عكار",
+    "afterEndBannerDesc": "تقديراً لإتمام مهمة THE END، هذه هي البطاقة التعريفية الرسمية للأسطورة عكار مع زر الاشتراك المباشر بقناته على يوتيوب.",
+    "backToAkkarFile": "العودة لملف عكار"
   }
 }

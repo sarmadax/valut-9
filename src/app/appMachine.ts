@@ -8,6 +8,7 @@ export type ScreenName =
   | 'LevelSelect'
   | 'Challenges'
   | 'AkkarEnd'
+  | 'LegendCard'
   | 'Briefing'
   | 'Gameplay'
   | 'Pause'
@@ -35,6 +36,7 @@ export type AppAction =
   | { type: 'OPEN_LEVEL_SELECT' }
   | { type: 'OPEN_CHALLENGES' }
   | { type: 'OPEN_AKKAR_END' }
+  | { type: 'OPEN_LEGEND_CARD' }
   | { type: 'OPEN_UPGRADES' }
   | { type: 'OPEN_SETTINGS'; from: 'MainMenu' | 'Pause' }
   | { type: 'BACK_FROM_SETTINGS' }
@@ -87,6 +89,8 @@ export function appReducer(state: AppMachineState, action: AppAction): AppMachin
       return { ...state, screen: 'Challenges', dailyChallenge: null, activeChallenge: null, akkarMode: false };
     case 'OPEN_AKKAR_END':
       return { ...state, screen: 'AkkarEnd', dailyChallenge: null, activeChallenge: null, akkarMode: false };
+    case 'OPEN_LEGEND_CARD':
+      return { ...state, screen: 'LegendCard', dailyChallenge: null, activeChallenge: null, akkarMode: false };
     case 'OPEN_UPGRADES':
       return { ...state, screen: 'Upgrades' };
     case 'OPEN_SETTINGS':

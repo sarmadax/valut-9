@@ -405,6 +405,24 @@
     "replayCampaign": "Replay From Mission 1",
     "stageGridTitle": "Facility Sweep Map (L01–L16)",
     "stageCleared": "Cleared",
-    "stageReady": "Ready"
+    "stageReady": "Ready",
+    "legendCardBadge": "Official Legend ID Card · VAULT 09",
+    "legendCardTitle": "Legend Akkar",
+    "legendCardSubtitle": "VAULT 09 Mastermind & THE END Executor",
+    "legendCardIdLabel": "Dossier ID",
+    "legendCardIdValue": "AKKAR-09-LEGEND",
+    "legendCardQuote": "\"From ghost infiltration to clearing all 16 facilities, Akkar's name stands unmatched in VAULT 09 history.\"",
+    "legendCardStatusCleared": "THE END Operation Cleared",
+    "legendCardStatusPending": "Verified Legend Dossier",
+    "youtubeSubscribe": "Subscribe to Akkar's YouTube Channel",
+    "youtubeSubscribeHint": "Click to open YouTube and support Legend Akkar's channel",
+    "youtubeEditBtn": "Set Channel Link",
+    "youtubeEditPlaceholder": "@handle or https://youtube.com/@...",
+    "youtubeSaveBtn": "Save Link",
+    "youtubeSavedNotice": "Channel link saved",
+    "viewLegendCard": "Legend Akkar ID Card",
+    "afterEndBannerTitle": "THE END Complete — Legend Akkar ID Card",
+    "afterEndBannerDesc": "In honor of clearing THE END, here is Legend Akkar's official profile card and direct YouTube subscribe button.",
+    "backToAkkarFile": "Back to Akkar Dossier"
   }
 }
