@@ -1,6 +1,7 @@
 import { ArrowLeft, Crown, Home } from 'lucide-react';
 import type { I18nDict } from '../../i18n';
 import type { SaveDataV1 } from '../../save/schema';
+import { AkkarCertificateAndId } from '../components/AkkarCertificateAndId';
 import { LegendProfileCard } from '../components/LegendProfileCard';
 
 interface LegendCardScreenProps {
@@ -21,10 +22,10 @@ export function LegendCardScreen({
   onBackToMenu,
 }: LegendCardScreenProps) {
   return (
-    <div className="min-h-screen w-full bg-[#0B1220] text-[#E8EEF7] p-4 sm:p-6 flex flex-col items-center justify-center gap-6 overflow-y-auto">
-      <div className="w-full max-w-4xl flex flex-col gap-5">
+    <div className="h-screen w-full bg-[#0B1220] print:bg-white print:h-auto text-[#E8EEF7] print:text-[#0B1220] p-4 sm:p-6 print:p-2 flex flex-col items-center gap-6 overflow-y-auto touch-pan-y print:overflow-visible">
+      <div className="w-full max-w-4xl flex flex-col gap-5 print:gap-3">
         {/* Post-THE-END Celebration Banner */}
-        <header className="rounded-xl bg-[#151F32] border border-[#F2C94C]/60 p-4 sm:p-5 flex items-start gap-3.5">
+        <header className="print:hidden rounded-xl bg-[#151F32] border border-[#F2C94C]/60 p-4 sm:p-5 flex items-start gap-3.5">
           <div className="w-11 h-11 rounded-lg bg-[#0B1220] border border-[#F2C94C]/70 flex items-center justify-center shrink-0">
             <Crown className="w-6 h-6 text-[#F2C94C]" />
           </div>
@@ -39,15 +40,20 @@ export function LegendCardScreen({
         </header>
 
         {/* Legend Akkar Official Card */}
-        <LegendProfileCard
-          save={save}
-          totalLevels={totalLevels}
-          dict={dict}
-          onSaveYoutubeUrl={onSaveYoutubeUrl}
-        />
+        <div className="print:hidden">
+          <LegendProfileCard
+            save={save}
+            totalLevels={totalLevels}
+            dict={dict}
+            onSaveYoutubeUrl={onSaveYoutubeUrl}
+          />
+        </div>
+
+        {/* Printable Special Certificate & Official Operative ID Card */}
+        <AkkarCertificateAndId save={save} totalLevels={totalLevels} dict={dict} />
 
         {/* Navigation Actions */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="print:hidden flex flex-wrap items-center justify-between gap-3 pb-4">
           <button
             type="button"
             onClick={onBackToAkkar}

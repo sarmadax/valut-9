@@ -9,6 +9,7 @@ import {
   Crown,
   Flame,
   Play,
+  Printer,
   RotateCcw,
 } from 'lucide-react';
 import type { LevelData } from '../../core/level/types';
@@ -125,7 +126,7 @@ export function AkkarTheEndScreen({
   const NextIcon = isRtl ? ChevronLeft : ChevronRight;
 
   return (
-    <div className="min-h-screen w-full bg-[#0B1220] text-[#E8EEF7] p-4 sm:p-6 flex flex-col gap-5 overflow-y-auto">
+    <div className="h-screen w-full bg-[#0B1220] text-[#E8EEF7] p-4 sm:p-6 flex flex-col gap-5 overflow-y-auto touch-pan-y">
       <header className="w-full max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <button
@@ -145,11 +146,12 @@ export function AkkarTheEndScreen({
         <div className="flex items-center gap-3">
           <button
             type="button"
+            data-testid="akkar-open-certificate-btn"
             onClick={onOpenLegendCard}
             className="min-h-10 px-3.5 rounded-lg bg-[#151F32] border border-[#F2C94C]/70 hover:border-[#F2C94C] text-xs font-bold text-[#F2C94C] flex items-center gap-1.5 whitespace-nowrap"
           >
-            <Crown className="w-4 h-4" />
-            <span>{dict.akkar.viewLegendCard}</span>
+            <Printer className="w-4 h-4" />
+            <span>{dict.akkar.openCertificatePrint}</span>
           </button>
 
           <div className="font-num text-base font-bold text-[#F2C94C] flex items-center gap-1.5 tabular-nums">

@@ -40,3 +40,17 @@
   padding-bottom: max(12px, env(safe-area-inset-bottom));
   padding-left: max(14px, env(safe-area-inset-left));
 }
+
+@media print {
+  html,
+  body,
+  #root {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #0B1220 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
